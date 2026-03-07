@@ -665,7 +665,7 @@ const GoPrintPage = () => {
                       onClick={() => selectProduct(p)}
                       className="group glass-card rounded-2xl overflow-hidden text-left hover:border-primary/40 hover:shadow-go transition-all">
                       <div className="aspect-[4/3] overflow-hidden">
-                        <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" fetchPriority="low" width={400} height={300} />
                       </div>
                       <div className="p-4">
                         <h3 className="font-display font-bold text-sm sm:text-base mb-1">{p.name}</h3>
