@@ -824,7 +824,7 @@ const GoPrintPage = () => {
                 <div className="max-w-lg mx-auto">
                   <div className="glass-card rounded-2xl p-6 mb-6 space-y-3">
                     <div className="flex items-center gap-4 mb-4">
-                      <img src={selectedProduct.image} alt="" className="w-16 h-16 rounded-xl object-cover" />
+                      <img src={selectedProduct.image} alt="" className="w-16 h-16 rounded-xl object-cover" loading="lazy" decoding="async" width={64} height={64} />
                       <div>
                         <h3 className="font-display font-bold">{selectedProduct.name}</h3>
                         <p className="text-xs text-muted-foreground">Quantité: {quantity}</p>
