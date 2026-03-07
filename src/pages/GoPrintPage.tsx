@@ -10,6 +10,13 @@ import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import bacheImage from "@/assets/bache-publicitaire.png";
 import printHero from "@/assets/print-hero.jpg";
+import cartesVisiteImage from "@/assets/print-cartes-visite.png";
+import flyersImage from "@/assets/print-flyers.png";
+import brochuresImage from "@/assets/print-brochures.png";
+import tshirtsImage from "@/assets/print-tshirts.png";
+import casquettesImage from "@/assets/print-casquettes.png";
+import giletsImage from "@/assets/print-gilets.png";
+import stickersImage from "@/assets/print-stickers.png";
 
 /* ── Product catalog ── */
 const categories = [
@@ -33,7 +40,7 @@ interface Product {
 const products: Product[] = [
   {
     id: "business-cards", name: "Cartes de visite", category: "print",
-    image: "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=600&q=80",
+    image: cartesVisiteImage,
     description: "Cartes de visite professionnelles, impression haute qualité.",
     sizes: ["85x55mm (standard)", "90x50mm", "85x85mm (carré)"],
     materials: ["Couché 350g", "Couché 400g", "Recyclé 300g", "PVC"],
@@ -42,7 +49,7 @@ const products: Product[] = [
   },
   {
     id: "flyers", name: "Flyers", category: "print",
-    image: "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=600&q=80",
+    image: flyersImage,
     description: "Flyers publicitaires pour tous vos événements et campagnes.",
     sizes: ["A5 (148x210mm)", "A4 (210x297mm)", "DL (99x210mm)"],
     materials: ["Couché 135g", "Couché 170g", "Couché 250g"],
@@ -51,7 +58,7 @@ const products: Product[] = [
   },
   {
     id: "brochures", name: "Brochures", category: "print",
-    image: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=600&q=80",
+    image: brochuresImage,
     description: "Brochures pliées pour présenter vos produits et services.",
     sizes: ["A4 plié en 2", "A4 plié en 3", "A3 plié en 2"],
     materials: ["Couché 170g", "Couché 250g", "Recyclé 200g"],
@@ -60,7 +67,7 @@ const products: Product[] = [
   },
   {
     id: "stickers", name: "Vinyle / Stickers", category: "signage",
-    image: "https://images.unsplash.com/photo-1635405074683-96d6921a2a68?w=600&q=80",
+    image: stickersImage,
     description: "Stickers et vinyles adhésifs haute résistance.",
     sizes: ["5x5cm", "10x10cm", "A5", "A4", "Sur mesure"],
     materials: ["Vinyle blanc", "Vinyle transparent", "Vinyle micro-perforé"],
@@ -78,7 +85,7 @@ const products: Product[] = [
   },
   {
     id: "tshirts", name: "T-shirts imprimés", category: "textile",
-    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
+    image: tshirtsImage,
     description: "T-shirts personnalisés avec votre logo ou design.",
     sizes: ["S", "M", "L", "XL", "XXL"],
     materials: ["Coton 100%", "Coton/Polyester", "Polyester sport"],
@@ -87,7 +94,7 @@ const products: Product[] = [
   },
   {
     id: "caps", name: "Casquettes avec logo", category: "textile",
-    image: "https://images.unsplash.com/photo-1556306535-0f09a537f0a3?w=600&q=80",
+    image: casquettesImage,
     description: "Casquettes brodées ou imprimées avec votre marque.",
     sizes: ["Taille unique ajustable", "S/M", "L/XL"],
     materials: ["Coton", "Polyester", "Coton/Polyester"],
@@ -96,7 +103,7 @@ const products: Product[] = [
   },
   {
     id: "vests", name: "Gilets personnalisés", category: "textile",
-    image: "https://images.unsplash.com/photo-1614786269829-d24616faf56d?w=600&q=80",
+    image: giletsImage,
     description: "Gilets de travail ou promotionnels personnalisés.",
     sizes: ["S", "M", "L", "XL", "XXL"],
     materials: ["Polyester", "Softshell", "Coton mélangé"],
