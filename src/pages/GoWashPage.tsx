@@ -269,7 +269,7 @@ const GoWashPage = () => {
                         selectedVehicle === v.id ? "border-primary ring-2 ring-primary/20" : ""
                       }`}>
                       <div className="h-24 flex items-center justify-center mb-3">
-                        <img src={v.img} alt={v.label} className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300" />
+                        <img src={v.img} alt={v.label} className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300" loading="lazy" decoding="async" />
                       </div>
                       <span className="font-display font-semibold text-sm">{v.label}</span>
                     </motion.button>
