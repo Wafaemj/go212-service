@@ -49,7 +49,7 @@ const products: Product[] = [
   },
   {
     id: "flyers", name: "Flyers", category: "print",
-    image: "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=600&q=80",
+    image: flyersImage,
     description: "Flyers publicitaires pour tous vos événements et campagnes.",
     sizes: ["A5 (148x210mm)", "A4 (210x297mm)", "DL (99x210mm)"],
     materials: ["Couché 135g", "Couché 170g", "Couché 250g"],
