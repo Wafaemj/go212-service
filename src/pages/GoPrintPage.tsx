@@ -85,7 +85,7 @@ const products: Product[] = [
   },
   {
     id: "tshirts", name: "T-shirts imprimés", category: "textile",
-    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
+    image: tshirtsImage,
     description: "T-shirts personnalisés avec votre logo ou design.",
     sizes: ["S", "M", "L", "XL", "XXL"],
     materials: ["Coton 100%", "Coton/Polyester", "Polyester sport"],
