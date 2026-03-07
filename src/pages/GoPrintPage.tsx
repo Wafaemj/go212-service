@@ -10,13 +10,13 @@ import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import bacheImage from "@/assets/bache-publicitaire.png";
 import printHero from "@/assets/print-hero.jpg";
-import cartesVisiteImage from "@/assets/print-cartes-visite.png";
-import flyersImage from "@/assets/print-flyers.png";
-import brochuresImage from "@/assets/print-brochures.png";
-import tshirtsImage from "@/assets/print-tshirts.png";
-import casquettesImage from "@/assets/print-casquettes.png";
-import giletsImage from "@/assets/print-gilets.png";
-import stickersImage from "@/assets/print-stickers.png";
+import cartesVisiteImage from "@/assets/print-cartes-visite.webp";
+import flyersImage from "@/assets/print-flyers.webp";
+import brochuresImage from "@/assets/print-brochures.webp";
+import tshirtsImage from "@/assets/print-tshirts.webp";
+import casquettesImage from "@/assets/print-casquettes.webp";
+import giletsImage from "@/assets/print-gilets.webp";
+import stickersImage from "@/assets/print-stickers.webp";
 
 /* ── Product catalog ── */
 const categories = [
