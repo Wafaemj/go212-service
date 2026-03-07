@@ -40,7 +40,7 @@ interface Product {
 const products: Product[] = [
   {
     id: "business-cards", name: "Cartes de visite", category: "print",
-    image: "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=600&q=80",
+    image: cartesVisiteImage,
     description: "Cartes de visite professionnelles, impression haute qualité.",
     sizes: ["85x55mm (standard)", "90x50mm", "85x85mm (carré)"],
     materials: ["Couché 350g", "Couché 400g", "Recyclé 300g", "PVC"],
