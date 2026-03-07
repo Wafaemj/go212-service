@@ -574,7 +574,7 @@ const GoPrintPage = () => {
 
       {/* ═══ HERO ═══ */}
       <section className="relative min-h-[70vh] flex items-center overflow-hidden">
-        <img src={printHero} alt="GoPrint hero" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={printHero} alt="GoPrint hero" className="absolute inset-0 w-full h-full object-cover" loading="eager" decoding="async" fetchPriority="high" />
         <div className="absolute inset-0 bg-gradient-to-t from-[hsl(160_20%_5%)] via-[hsl(160_20%_5%/0.6)] to-[hsl(160_20%_5%/0.3)]" />
         <div className="container mx-auto px-4 relative z-10 pt-32 pb-20">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="max-w-2xl">
