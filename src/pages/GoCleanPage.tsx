@@ -145,7 +145,7 @@ const GoCleanPage = () => {
       <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden">
         {/* Background image with parallax-like scale */}
         <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 1.5, ease: "easeOut" }}>
-          <img src={cleanHero} alt="GoClean" className="w-full h-full object-cover" loading="eager" />
+          <img src={cleanHero} alt="GoClean" className="w-full h-full object-cover" loading="eager" decoding="async" fetchPriority="high" />
         </motion.div>
         {/* Multi-layer overlay for depth */}
         <div className="absolute inset-0 bg-gradient-to-b from-[hsl(160_20%_5%/0.6)] via-[hsl(160_20%_8%/0.4)] to-[hsl(160_20%_5%/0.85)]" />
