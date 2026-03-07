@@ -689,7 +689,7 @@ const GoPrintPage = () => {
                 </button>
                 <div className="grid md:grid-cols-2 gap-8">
                   <div className="rounded-2xl overflow-hidden aspect-square">
-                    <img src={selectedProduct.image} alt={selectedProduct.name} className="w-full h-full object-cover" />
+                    <img src={selectedProduct.image} alt={selectedProduct.name} className="w-full h-full object-cover" loading="lazy" decoding="async" width={400} height={400} />
                   </div>
                   <div>
                     <h2 className="font-display text-2xl sm:text-3xl font-bold mb-2">{selectedProduct.name}</h2>
