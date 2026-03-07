@@ -439,7 +439,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                     {/* Summary card */}
                     <div className="rounded-2xl p-5 border border-border/60 bg-card mb-5 space-y-2.5">
                       <div className="flex items-center gap-3 pb-3 border-b border-border/40">
-                        <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
+                        <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" loading="lazy" decoding="async" width={56} height={56} />
                         <div>
                           <h5 className="font-display font-bold text-sm">{product.name}</h5>
                           <p className="text-[10px] text-muted-foreground">Quantité: {qty}</p>
