@@ -276,7 +276,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                           onClick={() => selectProd(p)}
                           className="group rounded-2xl overflow-hidden border border-border/60 hover:border-primary/40 hover:shadow-go transition-all text-left bg-card">
                           <div className="aspect-[3/2] overflow-hidden">
-                            <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                            <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" fetchPriority="low" width={300} height={200} />
                           </div>
                           <div className="p-3">
                             <h4 className="font-display font-bold text-xs sm:text-sm mb-0.5">{p.name}</h4>
