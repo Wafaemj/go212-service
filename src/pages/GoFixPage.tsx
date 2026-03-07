@@ -278,7 +278,7 @@ const GoFixPage = () => {
       <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-[hsl(var(--go-dark))]">
         {/* Background image with parallax feel */}
         <motion.div className="absolute inset-0" initial={{ scale: 1.15, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 2, ease: "easeOut" }}>
-          <img src={fixHero} alt="GoFix" className="w-full h-full object-cover" loading="eager" />
+          <img src={fixHero} alt="GoFix" className="w-full h-full object-cover" loading="eager" decoding="async" fetchPriority="high" />
         </motion.div>
 
         {/* Multi-layer gradient overlays */}

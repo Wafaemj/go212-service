@@ -269,7 +269,7 @@ const GoWashPage = () => {
                         selectedVehicle === v.id ? "border-primary ring-2 ring-primary/20" : ""
                       }`}>
                       <div className="h-24 flex items-center justify-center mb-3">
-                        <img src={v.img} alt={v.label} className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300" />
+                        <img src={v.img} alt={v.label} className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300" loading="lazy" decoding="async" />
                       </div>
                       <span className="font-display font-semibold text-sm">{v.label}</span>
                     </motion.button>
@@ -294,7 +294,7 @@ const GoWashPage = () => {
                           className="glass-card p-5 rounded-2xl text-center hover:border-primary/50 hover:shadow-go transition-all group cursor-pointer"
                         >
                           <div className="h-24 flex items-center justify-center mb-3">
-                            <img src={vehicleMoto} alt="Petite Moto" className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300 opacity-80" />
+                            <img src={vehicleMoto} alt="Petite Moto" className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300 opacity-80" loading="lazy" decoding="async" />
                           </div>
                           <span className="font-display font-semibold text-sm">Petite Moto</span>
                         </motion.button>
@@ -305,7 +305,7 @@ const GoWashPage = () => {
                           className="glass-card p-5 rounded-2xl text-center hover:border-primary/50 hover:shadow-go transition-all group cursor-pointer"
                         >
                           <div className="h-24 flex items-center justify-center mb-3">
-                            <img src={vehicleMoto} alt="Grande Moto" className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300" />
+                            <img src={vehicleMoto} alt="Grande Moto" className="h-full w-auto object-contain group-hover:scale-110 transition-transform duration-300" loading="lazy" decoding="async" />
                           </div>
                           <span className="font-display font-semibold text-sm">Grande Moto</span>
                         </motion.button>

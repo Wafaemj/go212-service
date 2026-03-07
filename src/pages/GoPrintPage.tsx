@@ -276,7 +276,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                           onClick={() => selectProd(p)}
                           className="group rounded-2xl overflow-hidden border border-border/60 hover:border-primary/40 hover:shadow-go transition-all text-left bg-card">
                           <div className="aspect-[3/2] overflow-hidden">
-                            <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                            <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" fetchPriority="low" width={300} height={200} />
                           </div>
                           <div className="p-3">
                             <h4 className="font-display font-bold text-xs sm:text-sm mb-0.5">{p.name}</h4>
@@ -301,7 +301,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
 
                     {/* Product header */}
                     <div className="flex items-center gap-3 mb-6 p-3 rounded-2xl bg-muted/40 border border-border/50">
-                      <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
+                      <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" loading="lazy" decoding="async" width={56} height={56} />
                       <div>
                         <h4 className="font-display font-bold text-sm">{product.name}</h4>
                         <p className="text-[10px] text-muted-foreground">{product.description}</p>
@@ -439,7 +439,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                     {/* Summary card */}
                     <div className="rounded-2xl p-5 border border-border/60 bg-card mb-5 space-y-2.5">
                       <div className="flex items-center gap-3 pb-3 border-b border-border/40">
-                        <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
+                        <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" loading="lazy" decoding="async" width={56} height={56} />
                         <div>
                           <h5 className="font-display font-bold text-sm">{product.name}</h5>
                           <p className="text-[10px] text-muted-foreground">Quantité: {qty}</p>
@@ -574,7 +574,7 @@ const GoPrintPage = () => {
 
       {/* ═══ HERO ═══ */}
       <section className="relative min-h-[70vh] flex items-center overflow-hidden">
-        <img src={printHero} alt="GoPrint hero" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={printHero} alt="GoPrint hero" className="absolute inset-0 w-full h-full object-cover" loading="eager" decoding="async" fetchPriority="high" />
         <div className="absolute inset-0 bg-gradient-to-t from-[hsl(160_20%_5%)] via-[hsl(160_20%_5%/0.6)] to-[hsl(160_20%_5%/0.3)]" />
         <div className="container mx-auto px-4 relative z-10 pt-32 pb-20">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="max-w-2xl">
@@ -665,7 +665,7 @@ const GoPrintPage = () => {
                       onClick={() => selectProduct(p)}
                       className="group glass-card rounded-2xl overflow-hidden text-left hover:border-primary/40 hover:shadow-go transition-all">
                       <div className="aspect-[4/3] overflow-hidden">
-                        <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" fetchPriority="low" width={400} height={300} />
                       </div>
                       <div className="p-4">
                         <h3 className="font-display font-bold text-sm sm:text-base mb-1">{p.name}</h3>
@@ -689,7 +689,7 @@ const GoPrintPage = () => {
                 </button>
                 <div className="grid md:grid-cols-2 gap-8">
                   <div className="rounded-2xl overflow-hidden aspect-square">
-                    <img src={selectedProduct.image} alt={selectedProduct.name} className="w-full h-full object-cover" />
+                    <img src={selectedProduct.image} alt={selectedProduct.name} className="w-full h-full object-cover" loading="lazy" decoding="async" width={400} height={400} />
                   </div>
                   <div>
                     <h2 className="font-display text-2xl sm:text-3xl font-bold mb-2">{selectedProduct.name}</h2>
@@ -824,7 +824,7 @@ const GoPrintPage = () => {
                 <div className="max-w-lg mx-auto">
                   <div className="glass-card rounded-2xl p-6 mb-6 space-y-3">
                     <div className="flex items-center gap-4 mb-4">
-                      <img src={selectedProduct.image} alt="" className="w-16 h-16 rounded-xl object-cover" />
+                      <img src={selectedProduct.image} alt="" className="w-16 h-16 rounded-xl object-cover" loading="lazy" decoding="async" width={64} height={64} />
                       <div>
                         <h3 className="font-display font-bold">{selectedProduct.name}</h3>
                         <p className="text-xs text-muted-foreground">Quantité: {quantity}</p>

@@ -145,7 +145,7 @@ const GoCleanPage = () => {
       <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden">
         {/* Background image with parallax-like scale */}
         <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 1.5, ease: "easeOut" }}>
-          <img src={cleanHero} alt="GoClean" className="w-full h-full object-cover" loading="eager" />
+          <img src={cleanHero} alt="GoClean" className="w-full h-full object-cover" loading="eager" decoding="async" fetchPriority="high" />
         </motion.div>
         {/* Multi-layer overlay for depth */}
         <div className="absolute inset-0 bg-gradient-to-b from-[hsl(160_20%_5%/0.6)] via-[hsl(160_20%_8%/0.4)] to-[hsl(160_20%_5%/0.85)]" />
@@ -278,7 +278,7 @@ const GoCleanPage = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-center">
             <div className="rounded-3xl overflow-hidden aspect-[4/3] shadow-elevated">
-              <img src={cleanHero} alt="Intérieur propre" className="w-full h-full object-cover" loading="lazy" />
+              <img src={cleanHero} alt="Intérieur propre" className="w-full h-full object-cover" loading="lazy" decoding="async" width={600} height={450} />
             </div>
             <div>
               <span className="text-primary font-display font-semibold text-sm uppercase tracking-widest">Pourquoi GoClean ?</span>
