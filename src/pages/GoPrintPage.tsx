@@ -58,7 +58,7 @@ const products: Product[] = [
   },
   {
     id: "brochures", name: "Brochures", category: "print",
-    image: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=600&q=80",
+    image: brochuresImage,
     description: "Brochures pliées pour présenter vos produits et services.",
     sizes: ["A4 plié en 2", "A4 plié en 3", "A3 plié en 2"],
     materials: ["Couché 170g", "Couché 250g", "Recyclé 200g"],
