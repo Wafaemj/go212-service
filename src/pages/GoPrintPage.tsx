@@ -301,7 +301,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
 
                     {/* Product header */}
                     <div className="flex items-center gap-3 mb-6 p-3 rounded-2xl bg-muted/40 border border-border/50">
-                      <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
+                      <img src={product.image} alt="" className="w-14 h-14 rounded-xl object-cover" loading="lazy" decoding="async" width={56} height={56} />
                       <div>
                         <h4 className="font-display font-bold text-sm">{product.name}</h4>
                         <p className="text-[10px] text-muted-foreground">{product.description}</p>

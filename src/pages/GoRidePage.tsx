@@ -189,7 +189,7 @@ const GoRidePage = () => {
       {/* Hero - immersive moto showcase */}
       <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden">
         <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 1.5, ease: "easeOut" }}>
-          <img src={motoFlow} alt="Flow 2026" className="w-full h-full object-cover" loading="eager" />
+          <img src={motoFlow} alt="Flow 2026" className="w-full h-full object-cover" loading="eager" decoding="async" fetchPriority="high" />
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-b from-[hsl(160_20%_5%/0.5)] via-[hsl(160_20%_8%/0.3)] to-[hsl(160_20%_5%/0.85)]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[hsl(160_20%_5%/0.6)] via-transparent to-transparent" />

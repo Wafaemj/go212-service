@@ -281,6 +281,9 @@ const Index = () => {
                     alt={s.title}
                     className="absolute inset-0 w-full h-full object-cover object-center"
                     loading="lazy"
+                    decoding="async"
+                    width={400}
+                    height={500}
                     whileHover={{ scale: 1.08 }}
                     transition={{ duration: 0.6 }}
                   />
