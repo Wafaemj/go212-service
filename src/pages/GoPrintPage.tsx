@@ -103,7 +103,7 @@ const products: Product[] = [
   },
   {
     id: "vests", name: "Gilets personnalisés", category: "textile",
-    image: "https://images.unsplash.com/photo-1614786269829-d24616faf56d?w=600&q=80",
+    image: giletsImage,
     description: "Gilets de travail ou promotionnels personnalisés.",
     sizes: ["S", "M", "L", "XL", "XXL"],
     materials: ["Polyester", "Softshell", "Coton mélangé"],
