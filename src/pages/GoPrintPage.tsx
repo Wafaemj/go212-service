@@ -67,7 +67,7 @@ const products: Product[] = [
   },
   {
     id: "stickers", name: "Vinyle / Stickers", category: "signage",
-    image: "https://images.unsplash.com/photo-1635405074683-96d6921a2a68?w=600&q=80",
+    image: stickersImage,
     description: "Stickers et vinyles adhésifs haute résistance.",
     sizes: ["5x5cm", "10x10cm", "A5", "A4", "Sur mesure"],
     materials: ["Vinyle blanc", "Vinyle transparent", "Vinyle micro-perforé"],
