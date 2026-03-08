@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext, ReactNode, useRef } from "react";
+import { useState, useEffect, createContext, useContext, ReactNode, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 
@@ -15,25 +15,19 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
-  ]);
-}
-
 async function resolveAdminStatus(userId: string): Promise<boolean> {
   try {
-    const rpcPromise = new Promise<{ data: boolean | null; error: any }>((resolve) => {
-      supabase.rpc("has_role", { _user_id: userId, _role: "admin" }).then(res => resolve(res));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), AUTH_TIMEOUT);
+
+    const { data, error } = await supabase.rpc("has_role", {
+      _user_id: userId,
+      _role: "admin",
     });
-    const result = await withTimeout(
-      rpcPromise,
-      AUTH_TIMEOUT,
-      { data: false as boolean | null, error: null }
-    );
-    if (result.error) return false;
-    return !!result.data;
+
+    clearTimeout(timer);
+    if (error) return false;
+    return !!data;
   } catch {
     return false;
   }
@@ -46,70 +40,104 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const mountedRef = useRef(true);
 
+  // Deferred admin check — runs outside auth lock via setTimeout
+  const checkAdminDeferred = useCallback((userId: string) => {
+    setTimeout(() => {
+      if (!mountedRef.current) return;
+      resolveAdminStatus(userId).then((admin) => {
+        if (mountedRef.current) setIsAdmin(admin);
+      });
+    }, 0);
+  }, []);
+
   useEffect(() => {
     mountedRef.current = true;
+    let initDone = false;
 
-    // 1. Set up listener FIRST (but don't await inside it)
+    // 1. Listener — NEVER await anything here, just sync state + defer admin check
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mountedRef.current) return;
+
+      // Synchronous state updates only
       setSession(newSession);
       setUser(newSession?.user ?? null);
 
-      if (newSession?.user) {
-        // Fire-and-forget admin check (non-blocking)
-        resolveAdminStatus(newSession.user.id).then((admin) => {
-          if (mountedRef.current) setIsAdmin(admin);
-        });
-      } else {
+      if (!newSession?.user) {
         setIsAdmin(false);
+      } else {
+        // Defer admin check completely outside the callback
+        checkAdminDeferred(newSession.user.id);
+      }
+
+      // If init already ran, make sure loading is false
+      if (initDone && mountedRef.current) {
+        setLoading(false);
       }
     });
 
-    // 2. Then restore session deterministically
-    const init = async () => {
-      try {
-        const { data: { session: restored } } = await withTimeout(
-          supabase.auth.getSession(),
-          AUTH_TIMEOUT,
-          { data: { session: null }, error: null }
-        );
-        if (!mountedRef.current) return;
+    // 2. Restore session — only runs once on mount
+    supabase.auth.getSession().then(({ data: { session: restored } }) => {
+      if (!mountedRef.current) return;
+      initDone = true;
 
-        setSession(restored);
-        setUser(restored?.user ?? null);
+      setSession(restored);
+      setUser(restored?.user ?? null);
 
-        if (restored?.user) {
-          const admin = await resolveAdminStatus(restored.user.id);
-          if (mountedRef.current) setIsAdmin(admin);
-        } else {
-          if (mountedRef.current) setIsAdmin(false);
-        }
-      } catch {
-        if (mountedRef.current) setIsAdmin(false);
-      } finally {
-        if (mountedRef.current) setLoading(false);
+      if (restored?.user) {
+        resolveAdminStatus(restored.user.id).then((admin) => {
+          if (mountedRef.current) {
+            setIsAdmin(admin);
+            setLoading(false);
+          }
+        }).catch(() => {
+          if (mountedRef.current) {
+            setIsAdmin(false);
+            setLoading(false);
+          }
+        });
+      } else {
+        setIsAdmin(false);
+        setLoading(false);
       }
-    };
+    }).catch(() => {
+      if (mountedRef.current) {
+        setIsAdmin(false);
+        setLoading(false);
+      }
+    });
 
-    init();
+    // Safety timeout — never hang more than 6s no matter what
+    const safetyTimer = setTimeout(() => {
+      if (mountedRef.current && loading) {
+        setLoading(false);
+      }
+    }, 6000);
 
     return () => {
       mountedRef.current = false;
+      clearTimeout(safetyTimer);
       subscription.unsubscribe();
     };
   }, []);
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error as Error | null };
-  };
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error: error as Error | null };
 
-  const signOut = async () => {
+    // After successful sign-in, directly check admin (onAuthStateChange will also fire)
+    if (data.user) {
+      const admin = await resolveAdminStatus(data.user.id);
+      if (mountedRef.current) setIsAdmin(admin);
+    }
+    return { error: null };
+  }, []);
+
+  const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     if (mountedRef.current) {
       setIsAdmin(false);
     }
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, session, isAdmin, loading, signIn, signOut }}>
