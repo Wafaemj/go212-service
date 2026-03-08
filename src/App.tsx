@@ -32,6 +32,8 @@ const App = () => (
             <Route path="/goclean" element={<GoCleanPage />} />
             <Route path="/gofix" element={<GoFixPage />} />
             <Route path="/goprint" element={<GoPrintPage />} />
+            <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
+            <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialitePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

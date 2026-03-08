@@ -59,8 +59,8 @@ const Footer = () => (
       <div className="mt-12 md:mt-16 pt-8 border-t border-primary-foreground/10 flex flex-col md:flex-row items-center justify-between gap-4">
         <p className="text-xs opacity-50">© 2026 Go 212. Tous droits réservés.</p>
         <div className="flex gap-6 text-xs opacity-50">
-          <a href="#" className="hover:opacity-100 transition-opacity">Mentions légales</a>
-          <a href="#" className="hover:opacity-100 transition-opacity">Politique de confidentialité</a>
+          <Link to="/mentions-legales" className="hover:opacity-100 transition-opacity">Mentions légales</Link>
+          <Link to="/politique-de-confidentialite" className="hover:opacity-100 transition-opacity">Politique de confidentialité</Link>
         </div>
       </div>
     </div>
