@@ -118,11 +118,28 @@ const GoEventPage = () => {
                 <div key={i} className="rounded-2xl bg-muted animate-pulse h-[400px]" />
               ))}
             </div>
+          ) : events.length === 0 ? (
+            <div className="text-center py-24 px-6">
+              <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-accent mb-6">
+                <Calendar className="h-10 w-10 text-primary" />
+              </div>
+              <h3 className="font-display text-2xl font-bold mb-3">Nos événements arrivent bientôt !</h3>
+              <p className="text-muted-foreground max-w-md mx-auto mb-6 leading-relaxed">
+                Nous préparons des événements exceptionnels pour vous. Restez connectés, de nouvelles expériences seront disponibles très prochainement.
+              </p>
+              <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+                </span>
+                En cours de préparation
+              </div>
+            </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-20">
               <Calendar className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
               <h3 className="font-display text-xl font-bold mb-2">Aucun événement trouvé</h3>
-              <p className="text-muted-foreground">Revenez bientôt pour de nouveaux événements !</p>
+              <p className="text-muted-foreground">Essayez de modifier vos filtres de recherche.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
