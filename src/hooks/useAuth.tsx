@@ -24,10 +24,11 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
 
 async function resolveAdminStatus(userId: string): Promise<boolean> {
   try {
+    const rpcPromise = supabase.rpc("has_role", { _user_id: userId, _role: "admin" }).then(res => res);
     const result = await withTimeout(
-      supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+      rpcPromise,
       AUTH_TIMEOUT,
-      { data: false, error: null }
+      { data: false as boolean | null, error: null }
     );
     if (result.error) return false;
     return !!result.data;
