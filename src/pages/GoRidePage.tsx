@@ -21,9 +21,9 @@ const pickupLocations = [
   { id: "bourgogne", name: "Agence Bourgogne", address: "611, Rue Goulmima, Bourgogne", area: "Bourgogne" },
 ];
 
-const pricing: { id: DurationType; duration: string; price: string; unit: string; popular: boolean; emoji: string; perUnit: string }[] = [
-  { id: "hour", duration: "1 Heure", price: "30", unit: "DH", popular: false, emoji: "⏱️", perUnit: "/heure" },
-  { id: "day", duration: "1 Jour", price: "160", unit: "DH", popular: true, emoji: "☀️", perUnit: "/jour" },
+const pricing: { id: DurationType; duration: string; price: string; unit: string; popular: boolean; emoji: string; perUnit: string; min?: number }[] = [
+  { id: "hour", duration: "Heures", price: "30", unit: "DH", popular: false, emoji: "⏱️", perUnit: "/heure", min: 2 },
+  { id: "day", duration: "Jours", price: "160", unit: "DH", popular: true, emoji: "☀️", perUnit: "/jour", min: 2 },
   { id: "week", duration: "1 Semaine", price: "800", unit: "DH", popular: false, emoji: "📅", perUnit: "/semaine" },
   { id: "month", duration: "1 Mois", price: "2 300", unit: "DH", popular: false, emoji: "🗓️", perUnit: "/mois" },
 ];
