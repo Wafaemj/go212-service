@@ -328,6 +328,24 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                       </div>
                     </div>
 
+                    {/* Variant selector for products with variant-based pricing */}
+                    {product.variants && (
+                      <div className="mb-5">
+                        <label className="font-display font-semibold text-sm mb-2.5 block text-foreground">📋 Variante & Tarif</label>
+                        <div className="flex flex-wrap gap-2">
+                          {product.variants.map((v, i) => (
+                            <motion.button key={i} whileTap={{ scale: 0.95 }} onClick={() => { setSelectedVariant(i); setQtyIdx(0); }}
+                              className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all border ${
+                                selectedVariant === i
+                                  ? "gradient-go text-primary-foreground shadow-go border-transparent"
+                                  : "bg-muted/60 text-foreground border-border hover:border-primary/30 hover:bg-accent"
+                              }`}>{v.name}</motion.button>
+                          ))}
+                        </div>
+                        {product.note && <p className="text-[10px] text-muted-foreground mt-2 italic">💡 {product.note}</p>}
+                      </div>
+                    )}
+
                     <ChipSelect label="📐 Taille" options={product.sizes} value={size} onChange={setSize} />
                     <ChipSelect label="📦 Matériau" options={product.materials} value={material} onChange={setMaterial} />
                     <ChipSelect label="✨ Finition" options={product.finishes} value={finish} onChange={setFinish} />
