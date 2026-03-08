@@ -181,6 +181,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
     setMaterial(p.materials[0]);
     setFinish(p.finishes[0]);
     setQtyIdx(0);
+    setSelectedVariant(0);
     setDesignMode(null);
     setFile(null);
     setDescription("");
