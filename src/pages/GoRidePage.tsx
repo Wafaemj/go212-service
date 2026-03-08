@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { format, differenceInDays, startOfDay } from "date-fns";
+import { format, differenceInDays, startOfDay, addDays } from "date-fns";
 import { fr } from "date-fns/locale";
 
 type DurationType = "hour" | "day" | "week" | "month";
@@ -21,9 +21,9 @@ const pickupLocations = [
   { id: "bourgogne", name: "Agence Bourgogne", address: "611, Rue Goulmima, Bourgogne", area: "Bourgogne" },
 ];
 
-const pricing: { id: DurationType; duration: string; price: string; unit: string; popular: boolean; emoji: string; perUnit: string }[] = [
-  { id: "hour", duration: "1 Heure", price: "30", unit: "DH", popular: false, emoji: "⏱️", perUnit: "/heure" },
-  { id: "day", duration: "1 Jour", price: "160", unit: "DH", popular: true, emoji: "☀️", perUnit: "/jour" },
+const pricing: { id: DurationType; duration: string; price: string; unit: string; popular: boolean; emoji: string; perUnit: string; min?: number }[] = [
+  { id: "hour", duration: "Heures", price: "30", unit: "DH", popular: false, emoji: "⏱️", perUnit: "/heure", min: 2 },
+  { id: "day", duration: "Jours", price: "160", unit: "DH", popular: true, emoji: "☀️", perUnit: "/jour", min: 2 },
   { id: "week", duration: "1 Semaine", price: "800", unit: "DH", popular: false, emoji: "📅", perUnit: "/semaine" },
   { id: "month", duration: "1 Mois", price: "2 300", unit: "DH", popular: false, emoji: "🗓️", perUnit: "/mois" },
 ];
@@ -55,7 +55,7 @@ const GoRidePage = () => {
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [dropoffDate, setDropoffDate] = useState<Date | undefined>(undefined);
   const [hour, setHour] = useState("");
-  const [numberOfHours, setNumberOfHours] = useState(1);
+  const [numberOfHours, setNumberOfHours] = useState(2);
 
   // Step 3: Delivery mode
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode | "">("");
@@ -94,7 +94,7 @@ const GoRidePage = () => {
     if (selectedPlan === "hour") return numberOfHours;
     if (selectedPlan === "day" && date && dropoffDate) {
       const days = differenceInDays(dropoffDate, date);
-      return days > 0 ? days : 1;
+      return Math.max(2, days);
     }
     return 1;
   };
@@ -223,7 +223,7 @@ const GoRidePage = () => {
 
             <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5 }}
               className="text-base md:text-xl text-primary-foreground/70 max-w-xl mb-10 leading-relaxed">
-              2 places · Swap batterie instantané · Autonomie illimitée. À partir de 30 DH/heure.
+              2 places · Swap batterie instantané · Autonomie illimitée. À partir de 60 DH (2h minimum).
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.65 }}
@@ -354,8 +354,9 @@ const GoRidePage = () => {
                         <span className="font-display font-semibold text-sm mb-1">{p.duration}</span>
                         <div className="flex items-baseline gap-0.5">
                           <span className="font-display text-2xl font-bold text-primary">{p.price}</span>
-                          <span className="text-xs text-muted-foreground">{p.unit}</span>
+                          <span className="text-xs text-muted-foreground">{p.unit}{p.perUnit}</span>
                         </div>
+                        {p.min && <span className="text-[10px] text-muted-foreground mt-1">min. {p.min}</span>}
                       </button>
                     ))}
                   </div>
@@ -403,7 +404,7 @@ const GoRidePage = () => {
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
                           <CalendarUI mode="single" selected={dropoffDate} onSelect={setDropoffDate}
-                            disabled={(d) => d < today || (date ? d <= date : false)}
+                            disabled={(d) => d < today || (date ? d < addDays(date, 2) : false)}
                             className={cn("p-3 pointer-events-auto")} />
                         </PopoverContent>
                       </Popover>
@@ -436,7 +437,7 @@ const GoRidePage = () => {
                       <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">⏱️ Nombre d'heures *</label>
                       <div className="flex items-center gap-3 mb-5">
                         <button
-                          onClick={() => setNumberOfHours(Math.max(1, numberOfHours - 1))}
+                          onClick={() => setNumberOfHours(Math.max(2, numberOfHours - 1))}
                           className="w-10 h-10 rounded-xl border border-border hover:border-primary/30 flex items-center justify-center font-bold text-lg transition-all"
                         >−</button>
                         <span className="font-display text-2xl font-bold text-primary w-12 text-center">{numberOfHours}</span>

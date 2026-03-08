@@ -35,6 +35,8 @@ interface Product {
   materials: string[];
   finishes: string[];
   pricing: { qty: number; price: number }[];
+  variants?: { name: string; pricing: { qty: number; price: number }[] }[];
+  note?: string;
 }
 
 const products: Product[] = [
@@ -42,19 +44,32 @@ const products: Product[] = [
     id: "business-cards", name: "Cartes de visite", category: "print",
     image: cartesVisiteImage,
     description: "Cartes de visite professionnelles, impression haute qualité.",
-    sizes: ["85x55mm (standard)", "90x50mm", "85x85mm (carré)"],
-    materials: ["Couché 350g", "Couché 400g", "Recyclé 300g", "PVC"],
+    sizes: ["85×55mm", "85×85mm", "90×50mm", "95×50mm"],
+    materials: ["300g / 350g", "400g", "PVC"],
     finishes: ["Mat", "Brillant", "Laminé mat", "Vernis sélectif"],
     pricing: [{ qty: 100, price: 120 }, { qty: 250, price: 220 }, { qty: 500, price: 350 }, { qty: 1000, price: 550 }],
+    variants: [
+      { name: "300g / 350g (85×55, 85×85)", pricing: [{ qty: 100, price: 120 }, { qty: 250, price: 220 }, { qty: 500, price: 350 }, { qty: 1000, price: 550 }] },
+      { name: "400g (85×55, 85×85, 90×50)", pricing: [{ qty: 100, price: 160 }, { qty: 250, price: 300 }, { qty: 500, price: 390 }, { qty: 1000, price: 750 }] },
+      { name: "300g / 350g (95×50)", pricing: [{ qty: 100, price: 140 }, { qty: 250, price: 220 }, { qty: 500, price: 380 }, { qty: 1000, price: 600 }] },
+      { name: "PVC", pricing: [{ qty: 100, price: 800 }, { qty: 250, price: 1250 }, { qty: 500, price: 2250 }, { qty: 1000, price: 4300 }] },
+    ],
   },
   {
     id: "flyers", name: "Flyers", category: "print",
     image: flyersImage,
     description: "Flyers publicitaires pour tous vos événements et campagnes.",
-    sizes: ["A5 (148x210mm)", "A4 (210x297mm)", "DL (99x210mm)"],
-    materials: ["Couché 135g", "Couché 170g", "Couché 250g"],
+    sizes: ["A5", "A4", "DL A4"],
+    materials: ["Couché 135g", "Couché 170g"],
     finishes: ["Mat", "Brillant", "Laminé mat"],
-    pricing: [{ qty: 100, price: 90 }, { qty: 500, price: 250 }, { qty: 1000, price: 400 }, { qty: 5000, price: 1200 }],
+    pricing: [{ qty: 100, price: 170 }, { qty: 250, price: 260 }, { qty: 500, price: 450 }, { qty: 1000, price: 750 }],
+    variants: [
+      { name: "Flyer A5 (135g / 170g)", pricing: [{ qty: 100, price: 170 }, { qty: 250, price: 260 }, { qty: 500, price: 450 }, { qty: 1000, price: 750 }] },
+      { name: "Flyer A4 (135g / 170g)", pricing: [{ qty: 100, price: 240 }, { qty: 250, price: 480 }, { qty: 500, price: 740 }, { qty: 1000, price: 1280 }] },
+      { name: "DL A4 (2 plis)", pricing: [{ qty: 100, price: 640 }, { qty: 250, price: 880 }, { qty: 500, price: 1560 }, { qty: 1000, price: 1800 }] },
+      { name: "DL A4 (3 plis)", pricing: [{ qty: 100, price: 670 }, { qty: 250, price: 910 }, { qty: 500, price: 1590 }, { qty: 1000, price: 1830 }] },
+    ],
+    note: "3 plis : +30 DH par rapport au 2 plis",
   },
   {
     id: "brochures", name: "Brochures", category: "print",
@@ -75,22 +90,29 @@ const products: Product[] = [
     pricing: [{ qty: 50, price: 80 }, { qty: 100, price: 130 }, { qty: 500, price: 450 }, { qty: 1000, price: 750 }],
   },
   {
-    id: "banners", name: "Bâches publicitaires", category: "signage",
+    id: "banners", name: "Impression grand format", category: "signage",
     image: bacheImage,
-    description: "Bâches grand format pour vos événements et publicités.",
-    sizes: ["1m x 2m", "2m x 3m", "3m x 5m", "Sur mesure"],
-    materials: ["PVC 440g", "PVC 510g", "Mesh aéré"],
-    finishes: ["Standard", "Anti-UV", "Double face"],
-    pricing: [{ qty: 1, price: 250 }, { qty: 2, price: 450 }, { qty: 5, price: 1000 }, { qty: 10, price: 1800 }],
+    description: "Bâches et vinyles grand format pour vos événements et publicités.",
+    sizes: ["Sur mesure"],
+    materials: ["Bâche 440g", "Vinyle", "Bâche Mesh", "Vinyle transparent"],
+    finishes: ["Standard", "Anti-UV"],
+    pricing: [{ qty: 1, price: 60 }, { qty: 5, price: 300 }, { qty: 10, price: 600 }, { qty: 20, price: 1200 }],
+    variants: [
+      { name: "Bâche 440g (60 DH/m²)", pricing: [{ qty: 1, price: 60 }, { qty: 5, price: 300 }, { qty: 10, price: 600 }, { qty: 20, price: 1200 }] },
+      { name: "Vinyle (60 DH/m²)", pricing: [{ qty: 1, price: 60 }, { qty: 5, price: 300 }, { qty: 10, price: 600 }, { qty: 20, price: 1200 }] },
+      { name: "Bâche Mesh (75 DH/m²)", pricing: [{ qty: 1, price: 75 }, { qty: 5, price: 375 }, { qty: 10, price: 750 }, { qty: 20, price: 1500 }] },
+      { name: "Vinyle transparent (70 DH/m²)", pricing: [{ qty: 1, price: 70 }, { qty: 5, price: 350 }, { qty: 10, price: 700 }, { qty: 20, price: 1400 }] },
+    ],
+    note: "Prix au m²",
   },
   {
-    id: "tshirts", name: "T-shirts imprimés", category: "textile",
+    id: "tshirts", name: "T-shirts Coton 100%", category: "textile",
     image: tshirtsImage,
-    description: "T-shirts personnalisés avec votre logo ou design.",
+    description: "T-shirts personnalisés en coton 100% avec votre logo ou design.",
     sizes: ["S", "M", "L", "XL", "XXL"],
-    materials: ["Coton 100%", "Coton/Polyester", "Polyester sport"],
+    materials: ["Coton 100%"],
     finishes: ["Sérigraphie", "Impression numérique", "Broderie", "Flex"],
-    pricing: [{ qty: 10, price: 650 }, { qty: 25, price: 1400 }, { qty: 50, price: 2500 }, { qty: 100, price: 4500 }],
+    pricing: [{ qty: 10, price: 1500 }, { qty: 25, price: 3000 }, { qty: 50, price: 5000 }, { qty: 100, price: 8000 }],
   },
   {
     id: "caps", name: "Casquettes avec logo", category: "textile",
@@ -142,6 +164,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
   const [material, setMaterial] = useState("");
   const [finish, setFinish] = useState("");
   const [qtyIdx, setQtyIdx] = useState(0);
+  const [selectedVariant, setSelectedVariant] = useState(0);
   const [designMode, setDesignMode] = useState<"upload" | "request" | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
@@ -149,8 +172,8 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
   const [phone, setPhone] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const pricing = product?.pricing ?? [];
-  const tier = pricing[qtyIdx];
+  const activePricing = product?.variants ? (product.variants[selectedVariant]?.pricing ?? product.pricing) : (product?.pricing ?? []);
+  const tier = activePricing[qtyIdx];
   const qty = tier?.qty ?? 0;
   const unitPrice = tier ? tier.price / tier.qty : 0;
   const total = tier?.price ?? 0;
@@ -163,6 +186,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
     setMaterial(p.materials[0]);
     setFinish(p.finishes[0]);
     setQtyIdx(0);
+    setSelectedVariant(0);
     setDesignMode(null);
     setFile(null);
     setDescription("");
@@ -184,7 +208,8 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
     const designInfo = designMode === "upload"
       ? `📎 Fichier: ${file?.name ?? "Aucun"}`
       : `📝 Description: ${description}`;
-    const msg = `Bonjour, je souhaite commander via GoPrint :\n\n🖨️ Produit: ${p.name}\n📐 Taille: ${size}\n📦 Matériau: ${material}\n✨ Finition: ${finish}\n🔢 Quantité: ${qty}\n💰 Prix estimé: ${formatPrice(total)}\n\n${designInfo}\n\n👤 ${name}\n📞 ${phone}`;
+    const variantInfo = p.variants ? `📋 Variante: ${p.variants[selectedVariant]?.name}\n` : "";
+    const msg = `Bonjour, je souhaite commander via GoPrint :\n\n🖨️ Produit: ${p.name}\n${variantInfo}📐 Taille: ${size}\n📦 Matériau: ${material}\n✨ Finition: ${finish}\n🔢 Quantité: ${qty}\n💰 Prix estimé: ${formatPrice(total)}\n\n${designInfo}\n\n👤 ${name}\n📞 ${phone}`;
     window.open(`https://wa.me/212660880110?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
@@ -308,6 +333,24 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                       </div>
                     </div>
 
+                    {/* Variant selector for products with variant-based pricing */}
+                    {product.variants && (
+                      <div className="mb-5">
+                        <label className="font-display font-semibold text-sm mb-2.5 block text-foreground">📋 Variante & Tarif</label>
+                        <div className="flex flex-wrap gap-2">
+                          {product.variants.map((v, i) => (
+                            <motion.button key={i} whileTap={{ scale: 0.95 }} onClick={() => { setSelectedVariant(i); setQtyIdx(0); }}
+                              className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all border ${
+                                selectedVariant === i
+                                  ? "gradient-go text-primary-foreground shadow-go border-transparent"
+                                  : "bg-muted/60 text-foreground border-border hover:border-primary/30 hover:bg-accent"
+                              }`}>{v.name}</motion.button>
+                          ))}
+                        </div>
+                        {product.note && <p className="text-[10px] text-muted-foreground mt-2 italic">💡 {product.note}</p>}
+                      </div>
+                    )}
+
                     <ChipSelect label="📐 Taille" options={product.sizes} value={size} onChange={setSize} />
                     <ChipSelect label="📦 Matériau" options={product.materials} value={material} onChange={setMaterial} />
                     <ChipSelect label="✨ Finition" options={product.finishes} value={finish} onChange={setFinish} />
@@ -316,7 +359,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                     <div className="mb-5">
                       <label className="font-display font-semibold text-sm mb-2.5 block">🔢 Quantité</label>
                       <div className="flex flex-wrap gap-2">
-                        {pricing.map((t, i) => (
+                        {activePricing.map((t, i) => (
                           <motion.button key={i} whileTap={{ scale: 0.95 }} onClick={() => setQtyIdx(i)}
                             className={`px-4 py-2.5 rounded-full text-center transition-all border ${
                               qtyIdx === i ? "gradient-go text-primary-foreground shadow-go border-transparent" : "bg-muted/60 text-foreground border-border hover:border-primary/30"
