@@ -107,15 +107,15 @@ const AdminDashboard = () => {
     if (data) setRecentScans(data);
   };
 
-  const handleScanTicket = async () => {
-    const code = scanCode.trim().toLowerCase();
-    if (!code) return;
+  const validateTicketCode = useCallback(async (code: string) => {
+    const cleanCode = code.trim().toLowerCase();
+    if (!cleanCode) return;
     setScanning(true);
     setScanResult(null);
 
     try {
       const { data, error } = await supabase.functions.invoke("validate-ticket", {
-        body: { ticket_code: code },
+        body: { ticket_code: cleanCode },
       });
 
       if (error) {
@@ -131,7 +131,60 @@ const AdminDashboard = () => {
       setScanResult({ valid: false, message: "Erreur réseau" });
     }
     setScanning(false);
+  }, []);
+
+  const handleScanTicket = async () => {
+    await validateTicketCode(scanCode);
   };
+
+  const stopCamera = useCallback(async () => {
+    if (html5QrScannerRef.current) {
+      try {
+        await html5QrScannerRef.current.stop();
+        html5QrScannerRef.current.clear();
+      } catch { /* ignore */ }
+      html5QrScannerRef.current = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  const startCamera = useCallback(async () => {
+    setScanResult(null);
+    setCameraActive(true);
+
+    // Delay to allow DOM to render the container
+    setTimeout(async () => {
+      try {
+        const { Html5Qrcode } = await import("html5-qrcode");
+        const scanner = new Html5Qrcode("qr-reader");
+        html5QrScannerRef.current = scanner;
+
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          async (decodedText: string) => {
+            // Auto-validate when QR detected
+            await stopCamera();
+            await validateTicketCode(decodedText);
+          },
+          () => { /* ignore scan failures */ }
+        );
+      } catch (err) {
+        console.error("Camera error:", err);
+        toast({ title: "Erreur caméra", description: "Impossible d'accéder à la caméra. Vérifiez les permissions.", variant: "destructive" });
+        setCameraActive(false);
+      }
+    }, 100);
+  }, [stopCamera, validateTicketCode]);
+
+  // Cleanup camera on unmount or view change
+  useEffect(() => {
+    return () => { stopCamera(); };
+  }, [stopCamera]);
+
+  useEffect(() => {
+    if (view !== "scanner") { stopCamera(); }
+  }, [view, stopCamera]);
 
   const fetchEvents = async () => {
     const { data } = await supabase.from("events").select("*").order("created_at", { ascending: false });
