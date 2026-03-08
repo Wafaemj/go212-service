@@ -90,8 +90,45 @@ const AdminDashboard = () => {
     if (isAdmin) {
       fetchEvents();
       fetchBookings();
+      fetchRecentScans();
     }
   }, [isAdmin]);
+
+  const fetchRecentScans = async () => {
+    const { data } = await supabase
+      .from("tickets")
+      .select("ticket_code, is_scanned, scanned_at, created_at")
+      .eq("is_scanned", true)
+      .order("scanned_at", { ascending: false })
+      .limit(20);
+    if (data) setRecentScans(data);
+  };
+
+  const handleScanTicket = async () => {
+    const code = scanCode.trim().toLowerCase();
+    if (!code) return;
+    setScanning(true);
+    setScanResult(null);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("validate-ticket", {
+        body: { ticket_code: code },
+      });
+
+      if (error) {
+        setScanResult({ valid: false, message: "Erreur de connexion" });
+      } else {
+        setScanResult(data);
+        if (data?.valid) {
+          setScanCode("");
+          fetchRecentScans();
+        }
+      }
+    } catch {
+      setScanResult({ valid: false, message: "Erreur réseau" });
+    }
+    setScanning(false);
+  };
 
   const fetchEvents = async () => {
     const { data } = await supabase.from("events").select("*").order("created_at", { ascending: false });
