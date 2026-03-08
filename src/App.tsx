@@ -10,6 +10,8 @@ import GoWashPage from "./pages/GoWashPage";
 import GoCleanPage from "./pages/GoCleanPage";
 import GoFixPage from "./pages/GoFixPage";
 import GoPrintPage from "./pages/GoPrintPage";
+import MentionsLegalesPage from "./pages/MentionsLegalesPage";
+import PolitiqueConfidentialitePage from "./pages/PolitiqueConfidentialitePage";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -30,6 +32,8 @@ const App = () => (
             <Route path="/goclean" element={<GoCleanPage />} />
             <Route path="/gofix" element={<GoFixPage />} />
             <Route path="/goprint" element={<GoPrintPage />} />
+            <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
+            <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialitePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
