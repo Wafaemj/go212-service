@@ -205,7 +205,7 @@ Deno.serve(async (req) => {
       ticket_codes: Array.isArray(ticket_codes) ? ticket_codes : [],
     };
 
-    const customerSent = await sendEmail(
+    const customerEmailResult = await sendEmail(
       email,
       `Votre réservation pour ${event_title} est confirmée ! 🎉`,
       customerEmailHtml(emailParams)
@@ -234,14 +234,29 @@ Deno.serve(async (req) => {
               `Nouvelle réservation: ${event_title}`,
               adminEmailHtml(adminEmailParams)
             );
-            if (sent) adminSent = true;
+            if (sent.ok) adminSent = true;
           }
         }
       }
     }
 
+    if (!customerEmailResult.ok) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Échec de l'envoi de l'email client",
+          details: customerEmailResult.error || "Erreur inconnue",
+          admin_notified: adminSent,
+        }),
+        {
+          status: 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
     return new Response(
-      JSON.stringify({ success: true, customer_email_sent: customerSent, admin_notified: adminSent }),
+      JSON.stringify({ success: true, customer_email_sent: true, admin_notified: adminSent }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: unknown) {
