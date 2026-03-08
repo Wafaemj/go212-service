@@ -240,23 +240,14 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (!customerEmailResult.ok) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: "Échec de l'envoi de l'email client",
-          details: customerEmailResult.error || "Erreur inconnue",
-          admin_notified: adminSent,
-        }),
-        {
-          status: 502,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
+    // Return success even if email failed — booking is already confirmed
     return new Response(
-      JSON.stringify({ success: true, customer_email_sent: true, admin_notified: adminSent }),
+      JSON.stringify({
+        success: customerEmailResult.ok,
+        customer_email_sent: customerEmailResult.ok,
+        admin_notified: adminSent,
+        email_error: customerEmailResult.ok ? undefined : (customerEmailResult.error || "Email non envoyé"),
+      }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: unknown) {
