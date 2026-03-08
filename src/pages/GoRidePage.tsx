@@ -354,8 +354,9 @@ const GoRidePage = () => {
                         <span className="font-display font-semibold text-sm mb-1">{p.duration}</span>
                         <div className="flex items-baseline gap-0.5">
                           <span className="font-display text-2xl font-bold text-primary">{p.price}</span>
-                          <span className="text-xs text-muted-foreground">{p.unit}</span>
+                          <span className="text-xs text-muted-foreground">{p.unit}{p.perUnit}</span>
                         </div>
+                        {p.min && <span className="text-[10px] text-muted-foreground mt-1">min. {p.min}</span>}
                       </button>
                     ))}
                   </div>
