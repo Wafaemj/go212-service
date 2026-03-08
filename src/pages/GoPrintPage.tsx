@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Printer, Upload, Palette, MessageCircle, FileText,
@@ -172,6 +172,58 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
   const [phone, setPhone] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // ── Auto-resolve variant based on size + material ──
+  const resolvedVariant = useMemo(() => {
+    if (!product?.variants) return 0;
+    
+    if (product.id === "business-cards") {
+      if (material === "PVC") return 3;
+      if (material === "400g") return 1;
+      // 300g / 350g
+      if (size === "95×50mm") return 2;
+      return 0; // 300g/350g with 85×55 or 85×85
+    }
+    
+    if (product.id === "flyers") {
+      if (size === "A5") return 0;
+      if (size === "A4") return 1;
+      if (size === "DL A4") return 2;
+      return 0;
+    }
+    
+    if (product.id === "banners") {
+      const matIdx = product.materials.indexOf(material);
+      return matIdx >= 0 ? matIdx : 0;
+    }
+    
+    return 0;
+  }, [product, size, material]);
+
+  // Sync selectedVariant with resolved value and reset qty
+  useEffect(() => {
+    setSelectedVariant(resolvedVariant);
+    setQtyIdx(0);
+  }, [resolvedVariant]);
+
+  // Filter available sizes based on material for business cards
+  const availableSizes = useMemo(() => {
+    if (!product) return [];
+    if (product.id === "business-cards") {
+      if (material === "PVC") return ["85×55mm"];
+      if (material === "400g") return ["85×55mm", "85×85mm", "90×50mm"];
+      // 300g / 350g
+      return ["85×55mm", "85×85mm", "95×50mm"];
+    }
+    return product.sizes;
+  }, [product, material]);
+
+  // Reset size if current size is not available after material change
+  useEffect(() => {
+    if (product && !availableSizes.includes(size) && availableSizes.length > 0) {
+      setSize(availableSizes[0]);
+    }
+  }, [availableSizes, size, product]);
+
   const activePricing = product?.variants ? (product.variants[selectedVariant]?.pricing ?? product.pricing) : (product?.pricing ?? []);
   const tier = activePricing[qtyIdx];
   const qty = tier?.qty ?? 0;
@@ -333,25 +385,16 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                       </div>
                     </div>
 
-                    {/* Variant selector for products with variant-based pricing */}
+                    {/* Active variant indicator */}
                     {product.variants && (
-                      <div className="mb-5">
-                        <label className="font-display font-semibold text-sm mb-2.5 block text-foreground">📋 Variante & Tarif</label>
-                        <div className="flex flex-wrap gap-2">
-                          {product.variants.map((v, i) => (
-                            <motion.button key={i} whileTap={{ scale: 0.95 }} onClick={() => { setSelectedVariant(i); setQtyIdx(0); }}
-                              className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all border ${
-                                selectedVariant === i
-                                  ? "gradient-go text-primary-foreground shadow-go border-transparent"
-                                  : "bg-muted/60 text-foreground border-border hover:border-primary/30 hover:bg-accent"
-                              }`}>{v.name}</motion.button>
-                          ))}
-                        </div>
-                        {product.note && <p className="text-[10px] text-muted-foreground mt-2 italic">💡 {product.note}</p>}
+                      <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-primary/5 border border-primary/15">
+                        <span className="text-[10px] text-muted-foreground">Tarif actif : </span>
+                        <span className="text-xs font-display font-semibold text-primary">{product.variants[selectedVariant]?.name}</span>
+                        {product.note && <p className="text-[10px] text-muted-foreground mt-1 italic">💡 {product.note}</p>}
                       </div>
                     )}
 
-                    <ChipSelect label="📐 Taille" options={product.sizes} value={size} onChange={setSize} />
+                    <ChipSelect label="📐 Taille" options={availableSizes} value={size} onChange={setSize} />
                     <ChipSelect label="📦 Matériau" options={product.materials} value={material} onChange={setMaterial} />
                     <ChipSelect label="✨ Finition" options={product.finishes} value={finish} onChange={setFinish} />
 
