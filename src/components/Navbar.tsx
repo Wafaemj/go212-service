@@ -10,6 +10,7 @@ const services = [
   { name: "GoClean", path: "/goclean", desc: "Nettoyage Airbnb professionnel" },
   { name: "GoFix", path: "/gofix", desc: "Services techniques à domicile" },
   { name: "GoPrint", path: "/goprint", desc: "Impression & personnalisation" },
+  { name: "GoEvent", path: "/goevent", desc: "Événements & billetterie" },
 ];
 
 const Navbar = () => {
