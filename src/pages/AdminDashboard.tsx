@@ -77,7 +77,7 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     if (!authLoading && (!user || !isAdmin)) {
-      navigate("/login");
+      navigate("/login", { replace: true });
     }
   }, [user, isAdmin, authLoading, navigate]);
 
