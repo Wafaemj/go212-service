@@ -552,6 +552,103 @@ const AdminDashboard = () => {
               </Card>
             </motion.div>
           )}
+          {/* ══════ TICKET SCANNER ══════ */}
+          {view === "scanner" && (
+            <motion.div key="scanner" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
+              <Card className="border-border/50 shadow-elevated">
+                <CardHeader>
+                  <CardTitle className="font-display flex items-center gap-2">
+                    <QrCode className="h-5 w-5" /> Scanner un billet
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex gap-3">
+                    <Input
+                      value={scanCode}
+                      onChange={(e) => setScanCode(e.target.value)}
+                      placeholder="Entrez le code du ticket (32 caractères hex)..."
+                      className="font-mono"
+                      onKeyDown={(e) => e.key === "Enter" && handleScanTicket()}
+                    />
+                    <Button
+                      onClick={handleScanTicket}
+                      disabled={scanning || !scanCode.trim()}
+                      className="gradient-go text-primary-foreground shadow-go px-6"
+                    >
+                      {scanning ? "Vérification..." : <><Search className="h-4 w-4 mr-1" /> Vérifier</>}
+                    </Button>
+                  </div>
+
+                  {scanResult && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className={`p-5 rounded-xl border-2 ${
+                        scanResult.valid
+                          ? "border-primary/50 bg-primary/5"
+                          : "border-destructive/50 bg-destructive/5"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 mb-3">
+                        {scanResult.valid ? (
+                          <CheckCircle2 className="h-8 w-8 text-primary" />
+                        ) : (
+                          <XCircle className="h-8 w-8 text-destructive" />
+                        )}
+                        <div>
+                          <p className="font-display text-lg font-bold">{scanResult.message}</p>
+                          {scanResult.attendee && (
+                            <p className="text-sm text-muted-foreground">Participant: {scanResult.attendee}</p>
+                          )}
+                          {scanResult.event_title && (
+                            <p className="text-sm text-muted-foreground">Événement: {scanResult.event_title}</p>
+                          )}
+                          {scanResult.already_scanned && scanResult.scanned_at && (
+                            <p className="text-xs text-destructive mt-1">
+                              Déjà scanné le {format(new Date(scanResult.scanned_at), "dd/MM/yyyy à HH:mm")}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Recent scans */}
+              <Card className="border-border/50">
+                <CardHeader>
+                  <CardTitle className="text-base font-display">Scans récents</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {recentScans.length === 0 ? (
+                    <div className="p-8 text-center text-muted-foreground text-sm">Aucun ticket scanné.</div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b bg-muted/50">
+                            <th className="text-left p-4 font-medium">Code</th>
+                            <th className="text-left p-4 font-medium">Scanné le</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {recentScans.map((s) => (
+                            <tr key={s.ticket_code} className="border-b hover:bg-accent/30 transition-colors">
+                              <td className="p-4 font-mono text-xs">{s.ticket_code}</td>
+                              <td className="p-4 text-muted-foreground">
+                                {s.scanned_at ? format(new Date(s.scanned_at), "dd/MM/yyyy HH:mm") : "—"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
     </div>

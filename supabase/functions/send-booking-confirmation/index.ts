@@ -6,14 +6,13 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Validation helpers
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME = 100;
 const MAX_EMAIL = 255;
 const MAX_PHONE = 30;
 
 function validate(body: Record<string, unknown>): string | null {
-  const { booking_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location } = body;
+  const { booking_id, event_title, full_name, email, phone, quantity, total_price } = body;
   if (!booking_id || typeof booking_id !== "string") return "booking_id requis";
   if (!event_title || typeof event_title !== "string") return "event_title requis";
   if (!full_name || typeof full_name !== "string" || full_name.length > MAX_NAME) return "Nom invalide";
@@ -24,10 +23,30 @@ function validate(body: Record<string, unknown>): string | null {
   return null;
 }
 
+function ticketQrUrl(code: string): string {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(code)}&format=png`;
+}
+
+function ticketsHtml(ticketCodes: string[]): string {
+  if (!ticketCodes || ticketCodes.length === 0) return "";
+  return `
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid #f0f0f0">
+      <h2 style="margin:0 0 16px;font-size:18px;color:#18181b;text-align:center">🎫 Vos Billets</h2>
+      <p style="color:#71717a;font-size:13px;text-align:center;margin-bottom:20px">Présentez le QR code à l'entrée de l'événement. Chaque billet est unique et ne peut être utilisé qu'une seule fois.</p>
+      ${ticketCodes.map((code, i) => `
+        <div style="border:2px solid #f0f0f0;border-radius:12px;padding:16px;margin-bottom:12px;text-align:center;background:#fafafa">
+          <div style="color:#71717a;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Billet ${i + 1}/${ticketCodes.length}</div>
+          <img src="${ticketQrUrl(code)}" alt="QR Code Billet ${i + 1}" width="200" height="200" style="display:block;margin:0 auto 8px"/>
+          <div style="font-family:monospace;font-size:11px;color:#a1a1aa;word-break:break-all">${code}</div>
+        </div>
+      `).join("")}
+    </div>`;
+}
+
 function customerEmailHtml(p: {
   full_name: string; event_title: string; event_date: string;
   event_location: string; quantity: number; total_price: number;
-  currency: string; booking_id: string;
+  currency: string; booking_id: string; ticket_codes: string[];
 }): string {
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,6 +70,7 @@ function customerEmailHtml(p: {
 <div class="row"><span class="label">Réf.</span><span class="val">${p.booking_id.slice(0, 8).toUpperCase()}</span></div>
 <div class="total"><div style="color:#71717a;font-size:12px;margin-bottom:4px">TOTAL</div>
 <div class="amount">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</div></div>
+${ticketsHtml(p.ticket_codes)}
 </div>
 <div class="footer">GoEvent — Votre plateforme d'événements</div>
 </div></body></html>`;
@@ -129,9 +149,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { booking_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location } = body;
+    const { booking_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location, ticket_codes } = body;
 
-    // Verify booking exists in DB
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -150,16 +169,18 @@ Deno.serve(async (req) => {
       });
     }
 
-    const emailParams = { full_name, event_title, event_date, event_location, quantity, total_price, currency, booking_id };
+    const emailParams = {
+      full_name, event_title, event_date, event_location, quantity, total_price, currency, booking_id,
+      ticket_codes: Array.isArray(ticket_codes) ? ticket_codes : [],
+    };
 
-    // Send customer confirmation
     const customerSent = await sendEmail(
       email,
       `Votre réservation pour ${event_title} est confirmée ! 🎉`,
       customerEmailHtml(emailParams)
     );
 
-    // Get admin emails and send notification
+    // Admin notification
     const { data: adminRoles } = await supabase
       .from("user_roles")
       .select("user_id")
@@ -174,7 +195,7 @@ Deno.serve(async (req) => {
         .in("id", adminIds);
 
       if (adminProfiles) {
-        const adminEmailParams = { ...emailParams, email, phone };
+        const adminEmailParams = { full_name, email, phone, event_title, event_date, quantity, total_price, currency, booking_id };
         for (const profile of adminProfiles) {
           if (profile.email) {
             const sent = await sendEmail(
