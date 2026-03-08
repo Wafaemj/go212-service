@@ -172,6 +172,58 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
   const [phone, setPhone] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // ── Auto-resolve variant based on size + material ──
+  const resolvedVariant = useMemo(() => {
+    if (!product?.variants) return 0;
+    
+    if (product.id === "business-cards") {
+      if (material === "PVC") return 3;
+      if (material === "400g") return 1;
+      // 300g / 350g
+      if (size === "95×50mm") return 2;
+      return 0; // 300g/350g with 85×55 or 85×85
+    }
+    
+    if (product.id === "flyers") {
+      if (size === "A5") return 0;
+      if (size === "A4") return 1;
+      if (size === "DL A4") return 2;
+      return 0;
+    }
+    
+    if (product.id === "banners") {
+      const matIdx = product.materials.indexOf(material);
+      return matIdx >= 0 ? matIdx : 0;
+    }
+    
+    return 0;
+  }, [product, size, material]);
+
+  // Sync selectedVariant with resolved value and reset qty
+  useEffect(() => {
+    setSelectedVariant(resolvedVariant);
+    setQtyIdx(0);
+  }, [resolvedVariant]);
+
+  // Filter available sizes based on material for business cards
+  const availableSizes = useMemo(() => {
+    if (!product) return [];
+    if (product.id === "business-cards") {
+      if (material === "PVC") return ["85×55mm"];
+      if (material === "400g") return ["85×55mm", "85×85mm", "90×50mm"];
+      // 300g / 350g
+      return ["85×55mm", "85×85mm", "95×50mm"];
+    }
+    return product.sizes;
+  }, [product, material]);
+
+  // Reset size if current size is not available after material change
+  useEffect(() => {
+    if (product && !availableSizes.includes(size) && availableSizes.length > 0) {
+      setSize(availableSizes[0]);
+    }
+  }, [availableSizes, size, product]);
+
   const activePricing = product?.variants ? (product.variants[selectedVariant]?.pricing ?? product.pricing) : (product?.pricing ?? []);
   const tier = activePricing[qtyIdx];
   const qty = tier?.qty ?? 0;
