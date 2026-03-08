@@ -69,7 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const { data: { session: restored } } = await withTimeout(
           supabase.auth.getSession(),
           AUTH_TIMEOUT,
-          { data: { session: null } }
+          { data: { session: null }, error: null }
         );
         if (!mountedRef.current) return;
 
