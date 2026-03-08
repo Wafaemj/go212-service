@@ -142,12 +142,13 @@ const EventDetailPage = () => {
     // Update sold tickets
     await supabase.from("events").update({ sold_tickets: event.sold_tickets + quantity }).eq("id", event.id);
 
-    // Send confirmation email with ticket codes (non-blocking)
+    // Send confirmation email with ticket codes (non-blocking, best-effort)
+    let emailSent = false;
     try {
       const eventDate = format(new Date(event.starts_at), "EEEE d MMMM yyyy 'à' HH:mm", { locale: fr });
       const eventLocation = event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "");
 
-      await supabase.functions.invoke("send-booking-confirmation", {
+      const { data: emailResult } = await supabase.functions.invoke("send-booking-confirmation", {
         body: {
           booking_id: bookingData.id,
           event_title: event.title,
@@ -162,11 +163,17 @@ const EventDetailPage = () => {
           ticket_codes: ticketCodes,
         },
       });
+      emailSent = emailResult?.success === true;
     } catch (emailErr) {
       console.warn("Email sending failed:", emailErr);
     }
 
-    toast({ title: "Réservation confirmée ! 🎉", description: `${quantity} billet(s) réservé(s) pour ${event.title}. Un email de confirmation a été envoyé.` });
+    toast({
+      title: "Réservation confirmée ! 🎉",
+      description: emailSent
+        ? `${quantity} billet(s) réservé(s) pour ${event.title}. Un email de confirmation a été envoyé.`
+        : `${quantity} billet(s) réservé(s) pour ${event.title}. Vos billets sont disponibles dans votre réservation.`,
+    });
     setBookingOpen(false);
     setEvent(prev => prev ? { ...prev, sold_tickets: prev.sold_tickets + quantity } : null);
     setSubmitting(false);
