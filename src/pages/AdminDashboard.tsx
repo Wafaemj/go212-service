@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Trash2, Edit3, LogOut, Calendar, MapPin, Ticket, Eye, EyeOff,
   Upload, X, BarChart3, Users, DollarSign, TrendingUp, Image as ImageIcon,
+  QrCode, CheckCircle2, XCircle, Search,
 } from "lucide-react";
 import { format } from "date-fns";
 
