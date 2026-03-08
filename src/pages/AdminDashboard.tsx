@@ -368,13 +368,13 @@ const AdminDashboard = () => {
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[
-            { icon: Calendar, label: "Événements", value: events.length, color: "text-primary" },
-            { icon: Ticket, label: "Billets vendus", value: totalTicketsSold, color: "text-blue-500" },
-            { icon: DollarSign, label: "Revenus", value: `${totalRevenue} DH`, color: "text-amber-500" },
-            { icon: Users, label: "Réservations", value: bookings.length, color: "text-purple-500" },
+            { icon: Calendar, label: "Événements", value: events.length, color: "text-primary", action: () => setView("list") },
+            { icon: Ticket, label: "Billets vendus", value: totalTicketsSold, color: "text-blue-500", action: () => setView("scanner") },
+            { icon: DollarSign, label: "Revenus", value: `${totalRevenue} DH`, action: () => setView("bookings"), color: "text-amber-500" },
+            { icon: Users, label: "Réservations", value: bookings.length, color: "text-purple-500", action: () => setView("bookings") },
           ].map((s) => (
-            <motion.div key={s.label} whileHover={{ y: -2 }}>
-              <Card className="border-border/50">
+            <motion.div key={s.label} whileHover={{ y: -2 }} onClick={s.action} className="cursor-pointer">
+              <Card className="border-border/50 hover:shadow-elevated transition-shadow">
                 <CardContent className="p-5">
                   <div className="flex items-center gap-3">
                     <div className={`p-2.5 rounded-xl bg-accent ${s.color}`}><s.icon className="h-5 w-5" /></div>
