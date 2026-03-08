@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Trash2, Edit3, LogOut, Calendar, MapPin, Ticket, Eye, EyeOff,
   Upload, X, BarChart3, Users, DollarSign, TrendingUp, Image as ImageIcon,
-  QrCode, CheckCircle2, XCircle, Search,
+  QrCode, CheckCircle2, XCircle, Search, Camera, CameraOff,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -72,8 +72,11 @@ const AdminDashboard = () => {
   const [view, setView] = useState<"list" | "form" | "bookings" | "scanner">("list");
   const [scanCode, setScanCode] = useState("");
   const [scanning, setScanning] = useState(false);
-  const [scanResult, setScanResult] = useState<null | { valid: boolean; message: string; attendee?: string; event_title?: string; already_scanned?: boolean; scanned_at?: string }>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [scanResult, setScanResult] = useState<null | { valid: boolean; message: string; attendee?: string; event_title?: string; email?: string; venue?: string; city?: string; already_scanned?: boolean; scanned_at?: string }>(null);
   const [recentScans, setRecentScans] = useState<Array<{ ticket_code: string; is_scanned: boolean; scanned_at: string | null; created_at: string }>>([]);
+  const scannerRef = useRef<HTMLDivElement>(null);
+  const html5QrScannerRef = useRef<any>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -104,15 +107,15 @@ const AdminDashboard = () => {
     if (data) setRecentScans(data);
   };
 
-  const handleScanTicket = async () => {
-    const code = scanCode.trim().toLowerCase();
-    if (!code) return;
+  const validateTicketCode = useCallback(async (code: string) => {
+    const cleanCode = code.trim().toLowerCase();
+    if (!cleanCode) return;
     setScanning(true);
     setScanResult(null);
 
     try {
       const { data, error } = await supabase.functions.invoke("validate-ticket", {
-        body: { ticket_code: code },
+        body: { ticket_code: cleanCode },
       });
 
       if (error) {
@@ -128,7 +131,60 @@ const AdminDashboard = () => {
       setScanResult({ valid: false, message: "Erreur réseau" });
     }
     setScanning(false);
+  }, []);
+
+  const handleScanTicket = async () => {
+    await validateTicketCode(scanCode);
   };
+
+  const stopCamera = useCallback(async () => {
+    if (html5QrScannerRef.current) {
+      try {
+        await html5QrScannerRef.current.stop();
+        html5QrScannerRef.current.clear();
+      } catch { /* ignore */ }
+      html5QrScannerRef.current = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  const startCamera = useCallback(async () => {
+    setScanResult(null);
+    setCameraActive(true);
+
+    // Delay to allow DOM to render the container
+    setTimeout(async () => {
+      try {
+        const { Html5Qrcode } = await import("html5-qrcode");
+        const scanner = new Html5Qrcode("qr-reader");
+        html5QrScannerRef.current = scanner;
+
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          async (decodedText: string) => {
+            // Auto-validate when QR detected
+            await stopCamera();
+            await validateTicketCode(decodedText);
+          },
+          () => { /* ignore scan failures */ }
+        );
+      } catch (err) {
+        console.error("Camera error:", err);
+        toast({ title: "Erreur caméra", description: "Impossible d'accéder à la caméra. Vérifiez les permissions.", variant: "destructive" });
+        setCameraActive(false);
+      }
+    }, 100);
+  }, [stopCamera, validateTicketCode]);
+
+  // Cleanup camera on unmount or view change
+  useEffect(() => {
+    return () => { stopCamera(); };
+  }, [stopCamera]);
+
+  useEffect(() => {
+    if (view !== "scanner") { stopCamera(); }
+  }, [view, stopCamera]);
 
   const fetchEvents = async () => {
     const { data } = await supabase.from("events").select("*").order("created_at", { ascending: false });
@@ -562,11 +618,32 @@ const AdminDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {/* Camera scanner */}
+                  <div className="flex gap-2 mb-2">
+                    <Button
+                      variant={cameraActive ? "destructive" : "outline"}
+                      onClick={cameraActive ? stopCamera : startCamera}
+                      className="gap-2"
+                    >
+                      {cameraActive ? <><CameraOff className="h-4 w-4" /> Arrêter la caméra</> : <><Camera className="h-4 w-4" /> Scanner avec caméra</>}
+                    </Button>
+                  </div>
+
+                  {cameraActive && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+                      <div className="relative rounded-xl overflow-hidden bg-black max-w-md mx-auto">
+                        <div id="qr-reader" className="w-full" />
+                        <p className="text-center text-xs text-muted-foreground py-2 bg-background">Pointez la caméra vers le QR code du billet</p>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Manual input */}
                   <div className="flex gap-3">
                     <Input
                       value={scanCode}
                       onChange={(e) => setScanCode(e.target.value)}
-                      placeholder="Entrez le code du ticket (32 caractères hex)..."
+                      placeholder="Ou entrez le code manuellement (32 caractères hex)..."
                       className="font-mono"
                       onKeyDown={(e) => e.key === "Enter" && handleScanTicket()}
                     />
@@ -581,31 +658,37 @@ const AdminDashboard = () => {
 
                   {scanResult && (
                     <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
                       className={`p-5 rounded-xl border-2 ${
                         scanResult.valid
                           ? "border-primary/50 bg-primary/5"
                           : "border-destructive/50 bg-destructive/5"
                       }`}
                     >
-                      <div className="flex items-center gap-3 mb-3">
+                      <div className="flex items-start gap-3">
                         {scanResult.valid ? (
-                          <CheckCircle2 className="h-8 w-8 text-primary" />
+                          <CheckCircle2 className="h-10 w-10 text-primary flex-shrink-0" />
                         ) : (
-                          <XCircle className="h-8 w-8 text-destructive" />
+                          <XCircle className="h-10 w-10 text-destructive flex-shrink-0" />
                         )}
-                        <div>
+                        <div className="space-y-1">
                           <p className="font-display text-lg font-bold">{scanResult.message}</p>
                           {scanResult.attendee && (
-                            <p className="text-sm text-muted-foreground">Participant: {scanResult.attendee}</p>
+                            <p className="text-sm text-muted-foreground">👤 Participant: <span className="font-medium text-foreground">{scanResult.attendee}</span></p>
+                          )}
+                          {scanResult.email && (
+                            <p className="text-sm text-muted-foreground">✉️ {scanResult.email}</p>
                           )}
                           {scanResult.event_title && (
-                            <p className="text-sm text-muted-foreground">Événement: {scanResult.event_title}</p>
+                            <p className="text-sm text-muted-foreground">🎫 Événement: <span className="font-medium text-foreground">{scanResult.event_title}</span></p>
+                          )}
+                          {scanResult.venue && (
+                            <p className="text-sm text-muted-foreground">📍 {scanResult.venue}{scanResult.city ? `, ${scanResult.city}` : ""}</p>
                           )}
                           {scanResult.already_scanned && scanResult.scanned_at && (
-                            <p className="text-xs text-destructive mt-1">
-                              Déjà scanné le {format(new Date(scanResult.scanned_at), "dd/MM/yyyy à HH:mm")}
+                            <p className="text-xs text-destructive mt-2 font-medium">
+                              ⚠️ Déjà scanné le {format(new Date(scanResult.scanned_at), "dd/MM/yyyy à HH:mm")}
                             </p>
                           )}
                         </div>
