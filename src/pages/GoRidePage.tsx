@@ -94,7 +94,7 @@ const GoRidePage = () => {
     if (selectedPlan === "hour") return numberOfHours;
     if (selectedPlan === "day" && date && dropoffDate) {
       const days = differenceInDays(dropoffDate, date);
-      return days > 0 ? days : 1;
+      return Math.max(2, days);
     }
     return 1;
   };
