@@ -354,7 +354,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                     <div className="mb-5">
                       <label className="font-display font-semibold text-sm mb-2.5 block">🔢 Quantité</label>
                       <div className="flex flex-wrap gap-2">
-                        {pricing.map((t, i) => (
+                        {activePricing.map((t, i) => (
                           <motion.button key={i} whileTap={{ scale: 0.95 }} onClick={() => setQtyIdx(i)}
                             className={`px-4 py-2.5 rounded-full text-center transition-all border ${
                               qtyIdx === i ? "gradient-go text-primary-foreground shadow-go border-transparent" : "bg-muted/60 text-foreground border-border hover:border-primary/30"

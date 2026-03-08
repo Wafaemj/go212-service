@@ -437,7 +437,7 @@ const GoRidePage = () => {
                       <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">⏱️ Nombre d'heures *</label>
                       <div className="flex items-center gap-3 mb-5">
                         <button
-                          onClick={() => setNumberOfHours(Math.max(1, numberOfHours - 1))}
+                          onClick={() => setNumberOfHours(Math.max(2, numberOfHours - 1))}
                           className="w-10 h-10 rounded-xl border border-border hover:border-primary/30 flex items-center justify-center font-bold text-lg transition-all"
                         >−</button>
                         <span className="font-display text-2xl font-bold text-primary w-12 text-center">{numberOfHours}</span>
