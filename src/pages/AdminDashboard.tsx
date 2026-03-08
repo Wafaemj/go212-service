@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Trash2, Edit3, LogOut, Calendar, MapPin, Ticket, Eye, EyeOff,
   Upload, X, BarChart3, Users, DollarSign, TrendingUp, Image as ImageIcon,
-  QrCode, CheckCircle2, XCircle, Search,
+  QrCode, CheckCircle2, XCircle, Search, Camera, CameraOff,
 } from "lucide-react";
 import { format } from "date-fns";
 
