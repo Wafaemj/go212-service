@@ -15,6 +15,13 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { z } from "zod";
+
+const bookingSchema = z.object({
+  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100, "Nom trop long"),
+  email: z.string().trim().email("Adresse email invalide").max(255, "Email trop long"),
+  phone: z.string().trim().min(6, "Numéro trop court").max(30, "Numéro trop long"),
+});
 
 interface EventDetail {
   id: string;

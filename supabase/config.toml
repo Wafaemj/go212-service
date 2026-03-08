@@ -1,1 +1,4 @@
 project_id = "nkkrvxxhohgqybgxsqms"
+
+[functions.send-booking-confirmation]
+verify_jwt = false
