@@ -732,43 +732,6 @@ const AdminDashboard = () => {
               </Card>
             </motion.div>
           )}
-                </CardContent>
-              </Card>
-
-              {/* Recent scans */}
-              <Card className="border-border/50">
-                <CardHeader>
-                  <CardTitle className="text-base font-display">Scans récents</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  {recentScans.length === 0 ? (
-                    <div className="p-8 text-center text-muted-foreground text-sm">Aucun ticket scanné.</div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b bg-muted/50">
-                            <th className="text-left p-4 font-medium">Code</th>
-                            <th className="text-left p-4 font-medium">Scanné le</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {recentScans.map((s) => (
-                            <tr key={s.ticket_code} className="border-b hover:bg-accent/30 transition-colors">
-                              <td className="p-4 font-mono text-xs">{s.ticket_code}</td>
-                              <td className="p-4 text-muted-foreground">
-                                {s.scanned_at ? format(new Date(s.scanned_at), "dd/MM/yyyy HH:mm") : "—"}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
         </AnimatePresence>
       </div>
     </div>
