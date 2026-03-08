@@ -72,8 +72,11 @@ const AdminDashboard = () => {
   const [view, setView] = useState<"list" | "form" | "bookings" | "scanner">("list");
   const [scanCode, setScanCode] = useState("");
   const [scanning, setScanning] = useState(false);
-  const [scanResult, setScanResult] = useState<null | { valid: boolean; message: string; attendee?: string; event_title?: string; already_scanned?: boolean; scanned_at?: string }>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [scanResult, setScanResult] = useState<null | { valid: boolean; message: string; attendee?: string; event_title?: string; email?: string; venue?: string; city?: string; already_scanned?: boolean; scanned_at?: string }>(null);
   const [recentScans, setRecentScans] = useState<Array<{ ticket_code: string; is_scanned: boolean; scanned_at: string | null; created_at: string }>>([]);
+  const scannerRef = useRef<HTMLDivElement>(null);
+  const html5QrScannerRef = useRef<any>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState<File | null>(null);
