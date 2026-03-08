@@ -55,7 +55,7 @@ const GoRidePage = () => {
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [dropoffDate, setDropoffDate] = useState<Date | undefined>(undefined);
   const [hour, setHour] = useState("");
-  const [numberOfHours, setNumberOfHours] = useState(1);
+  const [numberOfHours, setNumberOfHours] = useState(2);
 
   // Step 3: Delivery mode
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode | "">("");
