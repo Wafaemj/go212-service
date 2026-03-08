@@ -341,6 +341,9 @@ const AdminDashboard = () => {
           <Button variant={view === "bookings" ? "default" : "outline"} size="sm" onClick={() => setView("bookings")}>
             <Ticket className="h-4 w-4 mr-1" /> Réservations
           </Button>
+          <Button variant={view === "scanner" ? "default" : "outline"} size="sm" onClick={() => { setView("scanner"); setScanResult(null); }}>
+            <QrCode className="h-4 w-4 mr-1" /> Scanner
+          </Button>
           <Button
             size="sm"
             className="gradient-go text-primary-foreground shadow-go ml-auto"
