@@ -31,6 +31,7 @@ const Footer = () => (
             <li><Link to="/gowash" className="hover:opacity-100 hover:text-primary transition-colors">GoWash – Lavage Auto</Link></li>
             <li><Link to="/goclean" className="hover:opacity-100 hover:text-primary transition-colors">GoClean – Nettoyage Airbnb</Link></li>
             <li><Link to="/gofix" className="hover:opacity-100 hover:text-primary transition-colors">GoFix – Réparations</Link></li>
+            <li><Link to="/goprint" className="hover:opacity-100 hover:text-primary transition-colors">GoPrint – Impression</Link></li>
           </ul>
         </div>
 
