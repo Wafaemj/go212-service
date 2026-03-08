@@ -164,6 +164,7 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
   const [material, setMaterial] = useState("");
   const [finish, setFinish] = useState("");
   const [qtyIdx, setQtyIdx] = useState(0);
+  const [selectedVariant, setSelectedVariant] = useState(0);
   const [designMode, setDesignMode] = useState<"upload" | "request" | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
@@ -171,8 +172,8 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
   const [phone, setPhone] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const pricing = product?.pricing ?? [];
-  const tier = pricing[qtyIdx];
+  const activePricing = product?.variants ? (product.variants[selectedVariant]?.pricing ?? product.pricing) : (product?.pricing ?? []);
+  const tier = activePricing[qtyIdx];
   const qty = tier?.qty ?? 0;
   const unitPrice = tier ? tier.price / tier.qty : 0;
   const total = tier?.price ?? 0;
