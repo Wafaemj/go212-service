@@ -203,7 +203,8 @@ const OrderModal = ({ open, onClose }: { open: boolean; onClose: () => void }) =
     const designInfo = designMode === "upload"
       ? `📎 Fichier: ${file?.name ?? "Aucun"}`
       : `📝 Description: ${description}`;
-    const msg = `Bonjour, je souhaite commander via GoPrint :\n\n🖨️ Produit: ${p.name}\n📐 Taille: ${size}\n📦 Matériau: ${material}\n✨ Finition: ${finish}\n🔢 Quantité: ${qty}\n💰 Prix estimé: ${formatPrice(total)}\n\n${designInfo}\n\n👤 ${name}\n📞 ${phone}`;
+    const variantInfo = p.variants ? `📋 Variante: ${p.variants[selectedVariant]?.name}\n` : "";
+    const msg = `Bonjour, je souhaite commander via GoPrint :\n\n🖨️ Produit: ${p.name}\n${variantInfo}📐 Taille: ${size}\n📦 Matériau: ${material}\n✨ Finition: ${finish}\n🔢 Quantité: ${qty}\n💰 Prix estimé: ${formatPrice(total)}\n\n${designInfo}\n\n👤 ${name}\n📞 ${phone}`;
     window.open(`https://wa.me/212660880110?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
