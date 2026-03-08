@@ -223,7 +223,7 @@ const GoRidePage = () => {
 
             <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5 }}
               className="text-base md:text-xl text-primary-foreground/70 max-w-xl mb-10 leading-relaxed">
-              2 places · Swap batterie instantané · Autonomie illimitée. À partir de 30 DH/heure.
+              2 places · Swap batterie instantané · Autonomie illimitée. À partir de 60 DH (2h minimum).
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.65 }}
