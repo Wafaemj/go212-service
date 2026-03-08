@@ -404,7 +404,7 @@ const GoRidePage = () => {
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
                           <CalendarUI mode="single" selected={dropoffDate} onSelect={setDropoffDate}
-                            disabled={(d) => d < today || (date ? d <= date : false)}
+                            disabled={(d) => d < today || (date ? d < addDays(date, 2) : false)}
                             className={cn("p-3 pointer-events-auto")} />
                         </PopoverContent>
                       </Popover>
