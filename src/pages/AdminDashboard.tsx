@@ -98,18 +98,57 @@ const AdminDashboard = () => {
     if (data) setBookings(data as Booking[]);
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImage = (file: File, maxWidth = 1400, maxHeight = 1400, quality = 0.7): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth || height > maxHeight) {
+          const ratio = Math.min(maxWidth / width, maxHeight / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error("Compression failed"))),
+          "image/webp",
+          quality
+        );
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
+      try {
+        const compressed = await compressImage(file);
+        const compressedFile = new File([compressed], `${file.name.split(".")[0]}.webp`, { type: "image/webp" });
+        setImageFile(compressedFile);
+        setImagePreview(URL.createObjectURL(compressed));
+        const savings = Math.round((1 - compressed.size / file.size) * 100);
+        if (savings > 0) {
+          toast({ title: "Image optimisée", description: `Taille réduite de ${savings}% (${(file.size / 1024).toFixed(0)}KB → ${(compressed.size / 1024).toFixed(0)}KB)` });
+        }
+      } catch {
+        setImageFile(file);
+        setImagePreview(URL.createObjectURL(file));
+      }
     }
   };
 
   const uploadImage = async (file: File): Promise<string | null> => {
-    const ext = file.name.split(".").pop();
-    const path = `${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("event-images").upload(path, file);
+    const path = `${Date.now()}.webp`;
+    const { error } = await supabase.storage.from("event-images").upload(path, file, {
+      contentType: "image/webp",
+      cacheControl: "31536000",
+    });
     if (error) {
       toast({ title: "Erreur upload", description: error.message, variant: "destructive" });
       return null;
