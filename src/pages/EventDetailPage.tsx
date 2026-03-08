@@ -122,10 +122,27 @@ const EventDetailPage = () => {
       return;
     }
 
+    // Insert individual tickets (one per quantity)
+    const ticketInserts = Array.from({ length: quantity }, () => ({
+      booking_id: bookingData.id,
+      event_id: event.id,
+    }));
+
+    const { data: ticketsData, error: ticketsError } = await supabase
+      .from("tickets")
+      .insert(ticketInserts)
+      .select("ticket_code");
+
+    if (ticketsError) {
+      console.warn("Ticket insert error:", ticketsError);
+    }
+
+    const ticketCodes = ticketsData?.map((t: { ticket_code: string }) => t.ticket_code) || [];
+
     // Update sold tickets
     await supabase.from("events").update({ sold_tickets: event.sold_tickets + quantity }).eq("id", event.id);
 
-    // Send confirmation email (non-blocking — booking succeeds even if email fails)
+    // Send confirmation email with ticket codes (non-blocking)
     try {
       const eventDate = format(new Date(event.starts_at), "EEEE d MMMM yyyy 'à' HH:mm", { locale: fr });
       const eventLocation = event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "");
@@ -142,6 +159,7 @@ const EventDetailPage = () => {
           currency: event.currency,
           event_date: eventDate,
           event_location: eventLocation,
+          ticket_codes: ticketCodes,
         },
       });
     } catch (emailErr) {
