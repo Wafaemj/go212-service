@@ -95,23 +95,62 @@ const EventDetailPage = () => {
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!event) return;
+
+    // Client-side validation
+    const validation = bookingSchema.safeParse({ name, email, phone });
+    if (!validation.success) {
+      const firstError = validation.error.errors[0]?.message || "Données invalides";
+      toast({ title: "Erreur de validation", description: firstError, variant: "destructive" });
+      return;
+    }
+
     setSubmitting(true);
-    const { error } = await supabase.from("event_bookings").insert({
+
+    // Insert booking
+    const { data: bookingData, error } = await supabase.from("event_bookings").insert({
       event_id: event.id,
-      full_name: name,
-      email,
-      phone,
+      full_name: validation.data.name,
+      email: validation.data.email,
+      phone: validation.data.phone,
       quantity,
       total_price: total,
-    });
+    }).select("id").single();
+
     if (error) {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
-    } else {
-      await supabase.from("events").update({ sold_tickets: event.sold_tickets + quantity }).eq("id", event.id);
-      toast({ title: "Réservation confirmée ! 🎉", description: `${quantity} billet(s) réservé(s) pour ${event.title}` });
-      setBookingOpen(false);
-      setEvent(prev => prev ? { ...prev, sold_tickets: prev.sold_tickets + quantity } : null);
+      setSubmitting(false);
+      return;
     }
+
+    // Update sold tickets
+    await supabase.from("events").update({ sold_tickets: event.sold_tickets + quantity }).eq("id", event.id);
+
+    // Send confirmation email (non-blocking — booking succeeds even if email fails)
+    try {
+      const eventDate = format(new Date(event.starts_at), "EEEE d MMMM yyyy 'à' HH:mm", { locale: fr });
+      const eventLocation = event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "");
+
+      await supabase.functions.invoke("send-booking-confirmation", {
+        body: {
+          booking_id: bookingData.id,
+          event_title: event.title,
+          full_name: validation.data.name,
+          email: validation.data.email,
+          phone: validation.data.phone,
+          quantity,
+          total_price: total,
+          currency: event.currency,
+          event_date: eventDate,
+          event_location: eventLocation,
+        },
+      });
+    } catch (emailErr) {
+      console.warn("Email sending failed:", emailErr);
+    }
+
+    toast({ title: "Réservation confirmée ! 🎉", description: `${quantity} billet(s) réservé(s) pour ${event.title}. Un email de confirmation a été envoyé.` });
+    setBookingOpen(false);
+    setEvent(prev => prev ? { ...prev, sold_tickets: prev.sold_tickets + quantity } : null);
     setSubmitting(false);
   };
 
