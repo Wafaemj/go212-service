@@ -1,0 +1,477 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "@/hooks/use-toast";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Plus, Trash2, Edit3, LogOut, Calendar, MapPin, Ticket, Eye, EyeOff,
+  Upload, X, BarChart3, Users, DollarSign, TrendingUp, Image as ImageIcon,
+} from "lucide-react";
+import { format } from "date-fns";
+
+interface Event {
+  id: string;
+  title: string;
+  description: string | null;
+  short_description: string | null;
+  image_url: string | null;
+  location: string | null;
+  city: string | null;
+  venue: string | null;
+  price: number;
+  currency: string;
+  total_tickets: number;
+  sold_tickets: number;
+  starts_at: string;
+  ends_at: string | null;
+  category: string | null;
+  is_published: boolean;
+  created_at: string;
+}
+
+interface Booking {
+  id: string;
+  event_id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  quantity: number;
+  total_price: number;
+  status: string;
+  created_at: string;
+}
+
+const emptyForm = {
+  title: "",
+  description: "",
+  short_description: "",
+  location: "",
+  city: "",
+  venue: "",
+  price: 0,
+  total_tickets: 100,
+  starts_at: "",
+  ends_at: "",
+  category: "general",
+  is_published: false,
+};
+
+const AdminDashboard = () => {
+  const { user, isAdmin, loading: authLoading, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [events, setEvents] = useState<Event[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [view, setView] = useState<"list" | "form" | "bookings">("list");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && (!user || !isAdmin)) {
+      navigate("/login");
+    }
+  }, [user, isAdmin, authLoading, navigate]);
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchEvents();
+      fetchBookings();
+    }
+  }, [isAdmin]);
+
+  const fetchEvents = async () => {
+    const { data } = await supabase.from("events").select("*").order("created_at", { ascending: false });
+    if (data) setEvents(data as Event[]);
+  };
+
+  const fetchBookings = async () => {
+    const { data } = await supabase.from("event_bookings").select("*").order("created_at", { ascending: false });
+    if (data) setBookings(data as Booking[]);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const uploadImage = async (file: File): Promise<string | null> => {
+    const ext = file.name.split(".").pop();
+    const path = `${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("event-images").upload(path, file);
+    if (error) {
+      toast({ title: "Erreur upload", description: error.message, variant: "destructive" });
+      return null;
+    }
+    const { data } = supabase.storage.from("event-images").getPublicUrl(path);
+    return data.publicUrl;
+  };
+
+  const handleSave = async () => {
+    if (!form.title || !form.starts_at) {
+      toast({ title: "Champs requis", description: "Titre et date de début sont obligatoires.", variant: "destructive" });
+      return;
+    }
+    setSaving(true);
+
+    let image_url: string | null = null;
+    if (imageFile) {
+      image_url = await uploadImage(imageFile);
+    }
+
+    const payload = {
+      title: form.title,
+      description: form.description || null,
+      short_description: form.short_description || null,
+      location: form.location || null,
+      city: form.city || null,
+      venue: form.venue || null,
+      price: form.price,
+      total_tickets: form.total_tickets,
+      starts_at: new Date(form.starts_at).toISOString(),
+      ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
+      category: form.category || "general",
+      is_published: form.is_published,
+      ...(image_url ? { image_url } : {}),
+      ...(!editingId ? { created_by: user?.id } : {}),
+    };
+
+    let error;
+    if (editingId) {
+      ({ error } = await supabase.from("events").update(payload).eq("id", editingId));
+    } else {
+      ({ error } = await supabase.from("events").insert(payload));
+    }
+
+    setSaving(false);
+    if (error) {
+      toast({ title: "Erreur", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: editingId ? "Événement mis à jour" : "Événement créé" });
+      setForm(emptyForm);
+      setEditingId(null);
+      setImageFile(null);
+      setImagePreview(null);
+      setView("list");
+      fetchEvents();
+    }
+  };
+
+  const handleEdit = (event: Event) => {
+    setForm({
+      title: event.title,
+      description: event.description || "",
+      short_description: event.short_description || "",
+      location: event.location || "",
+      city: event.city || "",
+      venue: event.venue || "",
+      price: event.price,
+      total_tickets: event.total_tickets,
+      starts_at: event.starts_at ? format(new Date(event.starts_at), "yyyy-MM-dd'T'HH:mm") : "",
+      ends_at: event.ends_at ? format(new Date(event.ends_at), "yyyy-MM-dd'T'HH:mm") : "",
+      category: event.category || "general",
+      is_published: event.is_published,
+    });
+    setImagePreview(event.image_url);
+    setEditingId(event.id);
+    setView("form");
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Supprimer cet événement ?")) return;
+    const { error } = await supabase.from("events").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Erreur", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Événement supprimé" });
+      fetchEvents();
+    }
+  };
+
+  const togglePublish = async (id: string, published: boolean) => {
+    await supabase.from("events").update({ is_published: !published }).eq("id", id);
+    fetchEvents();
+  };
+
+  if (authLoading) {
+    return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>;
+  }
+
+  const totalRevenue = bookings.reduce((sum, b) => sum + b.total_price, 0);
+  const totalTicketsSold = bookings.reduce((sum, b) => sum + b.quantity, 0);
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Top bar */}
+      <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-xl">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="font-display text-xl font-bold">Go <span className="text-gradient">212</span></span>
+            <span className="text-xs text-muted-foreground bg-accent px-2 py-1 rounded-full font-medium">Admin</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => navigate("/")}>Voir le site</Button>
+            <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4 mr-1" /> Déconnexion</Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="container mx-auto px-4 py-8">
+        {/* Stats */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          {[
+            { icon: Calendar, label: "Événements", value: events.length, color: "text-primary" },
+            { icon: Ticket, label: "Billets vendus", value: totalTicketsSold, color: "text-blue-500" },
+            { icon: DollarSign, label: "Revenus", value: `${totalRevenue} DH`, color: "text-amber-500" },
+            { icon: Users, label: "Réservations", value: bookings.length, color: "text-purple-500" },
+          ].map((s) => (
+            <motion.div key={s.label} whileHover={{ y: -2 }}>
+              <Card className="border-border/50">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3">
+                    <div className={`p-2.5 rounded-xl bg-accent ${s.color}`}><s.icon className="h-5 w-5" /></div>
+                    <div>
+                      <p className="text-2xl font-display font-bold">{s.value}</p>
+                      <p className="text-xs text-muted-foreground">{s.label}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Nav tabs */}
+        <div className="flex gap-2 mb-6">
+          <Button variant={view === "list" ? "default" : "outline"} size="sm" onClick={() => setView("list")}>
+            <BarChart3 className="h-4 w-4 mr-1" /> Événements
+          </Button>
+          <Button variant={view === "bookings" ? "default" : "outline"} size="sm" onClick={() => setView("bookings")}>
+            <Ticket className="h-4 w-4 mr-1" /> Réservations
+          </Button>
+          <Button
+            size="sm"
+            className="gradient-go text-primary-foreground shadow-go ml-auto"
+            onClick={() => { setForm(emptyForm); setEditingId(null); setImageFile(null); setImagePreview(null); setView("form"); }}
+          >
+            <Plus className="h-4 w-4 mr-1" /> Ajouter un événement
+          </Button>
+        </div>
+
+        <AnimatePresence mode="wait">
+          {/* ══════ EVENT LIST ══════ */}
+          {view === "list" && (
+            <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-4">
+              {events.length === 0 && (
+                <Card className="border-dashed border-2">
+                  <CardContent className="p-12 text-center">
+                    <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                    <p className="text-muted-foreground">Aucun événement. Créez-en un !</p>
+                  </CardContent>
+                </Card>
+              )}
+              {events.map((ev) => (
+                <motion.div key={ev.id} layout whileHover={{ scale: 1.005 }}>
+                  <Card className="overflow-hidden border-border/50 hover:shadow-elevated transition-shadow">
+                    <div className="flex flex-col md:flex-row">
+                      {ev.image_url && (
+                        <div className="md:w-48 h-40 md:h-auto flex-shrink-0">
+                          <img src={ev.image_url} alt={ev.title} className="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <CardContent className="flex-1 p-5">
+                        <div className="flex items-start justify-between mb-2">
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-display text-lg font-bold">{ev.title}</h3>
+                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${ev.is_published ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                                {ev.is_published ? "Publié" : "Brouillon"}
+                              </span>
+                            </div>
+                            <p className="text-sm text-muted-foreground line-clamp-1">{ev.short_description || ev.description}</p>
+                          </div>
+                          <div className="flex gap-1 flex-shrink-0">
+                            <Button variant="ghost" size="icon" onClick={() => togglePublish(ev.id, ev.is_published)} title={ev.is_published ? "Masquer" : "Publier"}>
+                              {ev.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleEdit(ev)}><Edit3 className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleDelete(ev.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-3 text-xs text-muted-foreground mt-3">
+                          <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {format(new Date(ev.starts_at), "dd/MM/yyyy HH:mm")}</span>
+                          {ev.city && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {ev.city}</span>}
+                          <span className="flex items-center gap-1"><Ticket className="h-3 w-3" /> {ev.sold_tickets}/{ev.total_tickets}</span>
+                          <span className="font-semibold text-foreground">{ev.price} DH</span>
+                        </div>
+                      </CardContent>
+                    </div>
+                  </Card>
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+
+          {/* ══════ EVENT FORM ══════ */}
+          {view === "form" && (
+            <motion.div key="form" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
+              <Card className="border-border/50 shadow-elevated">
+                <CardHeader>
+                  <CardTitle className="font-display flex items-center gap-2">
+                    {editingId ? <Edit3 className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+                    {editingId ? "Modifier l'événement" : "Nouvel événement"}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Image upload */}
+                  <div>
+                    <Label className="mb-2 block">Image de couverture</Label>
+                    <div className="relative">
+                      {imagePreview ? (
+                        <div className="relative rounded-2xl overflow-hidden aspect-video max-w-lg">
+                          <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                          <button
+                            onClick={() => { setImageFile(null); setImagePreview(null); }}
+                            className="absolute top-2 right-2 p-1.5 rounded-full bg-background/80 backdrop-blur-sm hover:bg-destructive/20"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="flex flex-col items-center justify-center w-full max-w-lg aspect-video border-2 border-dashed border-border rounded-2xl cursor-pointer hover:border-primary/50 hover:bg-accent/30 transition-colors">
+                          <ImageIcon className="h-10 w-10 text-muted-foreground mb-2" />
+                          <span className="text-sm text-muted-foreground">Cliquer pour ajouter une image</span>
+                          <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2 md:col-span-2">
+                      <Label>Titre *</Label>
+                      <Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Festival de musique..." />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label>Description courte</Label>
+                      <Input value={form.short_description} onChange={e => setForm(f => ({ ...f, short_description: e.target.value }))} placeholder="En une phrase..." />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label>Description complète</Label>
+                      <Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={4} placeholder="Détails de l'événement..." />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Lieu / Adresse</Label>
+                      <Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} placeholder="123 Bd Anfa..." />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Ville</Label>
+                      <Input value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} placeholder="Casablanca" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Salle / Venue</Label>
+                      <Input value={form.venue} onChange={e => setForm(f => ({ ...f, venue: e.target.value }))} placeholder="Théâtre Mohammed V..." />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Catégorie</Label>
+                      <Input value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} placeholder="musique, sport, culture..." />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Début *</Label>
+                      <Input type="datetime-local" value={form.starts_at} onChange={e => setForm(f => ({ ...f, starts_at: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Fin</Label>
+                      <Input type="datetime-local" value={form.ends_at} onChange={e => setForm(f => ({ ...f, ends_at: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Prix (DH)</Label>
+                      <Input type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Nombre de billets</Label>
+                      <Input type="number" min={1} value={form.total_tickets} onChange={e => setForm(f => ({ ...f, total_tickets: Number(e.target.value) }))} />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-2">
+                    <Switch checked={form.is_published} onCheckedChange={(v) => setForm(f => ({ ...f, is_published: v }))} />
+                    <Label>Publier immédiatement</Label>
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <Button onClick={handleSave} disabled={saving} className="gradient-go text-primary-foreground shadow-go">
+                      {saving ? "Enregistrement..." : editingId ? "Mettre à jour" : "Créer l'événement"}
+                    </Button>
+                    <Button variant="outline" onClick={() => setView("list")}>Annuler</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {/* ══════ BOOKINGS LIST ══════ */}
+          {view === "bookings" && (
+            <motion.div key="bookings" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <Card className="border-border/50">
+                <CardContent className="p-0">
+                  {bookings.length === 0 ? (
+                    <div className="p-12 text-center text-muted-foreground">Aucune réservation pour le moment.</div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b bg-muted/50">
+                            <th className="text-left p-4 font-medium">Nom</th>
+                            <th className="text-left p-4 font-medium">Email</th>
+                            <th className="text-left p-4 font-medium">Téléphone</th>
+                            <th className="text-left p-4 font-medium">Qté</th>
+                            <th className="text-left p-4 font-medium">Total</th>
+                            <th className="text-left p-4 font-medium">Status</th>
+                            <th className="text-left p-4 font-medium">Date</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bookings.map((b) => (
+                            <tr key={b.id} className="border-b hover:bg-accent/30 transition-colors">
+                              <td className="p-4 font-medium">{b.full_name}</td>
+                              <td className="p-4 text-muted-foreground">{b.email}</td>
+                              <td className="p-4 text-muted-foreground">{b.phone}</td>
+                              <td className="p-4">{b.quantity}</td>
+                              <td className="p-4 font-semibold">{b.total_price} DH</td>
+                              <td className="p-4">
+                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                  b.status === "confirmed" ? "bg-primary/10 text-primary" : "bg-amber-100 text-amber-700"
+                                }`}>
+                                  {b.status}
+                                </span>
+                              </td>
+                              <td className="p-4 text-muted-foreground">{format(new Date(b.created_at), "dd/MM/yyyy")}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
