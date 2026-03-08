@@ -190,6 +190,54 @@ export type Database = {
         }
         Relationships: []
       }
+      tickets: {
+        Row: {
+          booking_id: string
+          created_at: string
+          event_id: string
+          id: string
+          is_scanned: boolean
+          scanned_at: string | null
+          scanned_by: string | null
+          ticket_code: string
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          event_id: string
+          id?: string
+          is_scanned?: boolean
+          scanned_at?: string | null
+          scanned_by?: string | null
+          ticket_code?: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          is_scanned?: boolean
+          scanned_at?: string | null
+          scanned_by?: string | null
+          ticket_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "event_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
