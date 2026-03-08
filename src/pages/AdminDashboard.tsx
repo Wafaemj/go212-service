@@ -69,7 +69,11 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [view, setView] = useState<"list" | "form" | "bookings">("list");
+  const [view, setView] = useState<"list" | "form" | "bookings" | "scanner">("list");
+  const [scanCode, setScanCode] = useState("");
+  const [scanning, setScanning] = useState(false);
+  const [scanResult, setScanResult] = useState<null | { valid: boolean; message: string; attendee?: string; event_title?: string; already_scanned?: boolean; scanned_at?: string }>(null);
+  const [recentScans, setRecentScans] = useState<Array<{ ticket_code: string; is_scanned: boolean; scanned_at: string | null; created_at: string }>>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState<File | null>(null);
