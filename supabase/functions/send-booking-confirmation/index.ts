@@ -104,11 +104,40 @@ function adminEmailHtml(p: {
 </div></body></html>`;
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
+type SendEmailResult = {
+  ok: boolean;
+  error?: string;
+  status?: number;
+};
+
+function getFromAddress(): string {
+  const fromEmail = Deno.env.get("RESEND_FROM_EMAIL")?.trim();
+  const fromName = Deno.env.get("RESEND_FROM_NAME")?.trim() || "GoEvent";
+
+  if (fromEmail) {
+    return `${fromName} <${fromEmail}>`;
+  }
+
+  // Sandbox fallback (only works to account owner's email on Resend)
+  return "GoEvent <onboarding@resend.dev>";
+}
+
+function getResendHint(status: number, errorText: string): string | undefined {
+  const e = errorText.toLowerCase();
+  if (status === 401 || status === 403) {
+    if (e.includes("verify a domain") || e.includes("testing emails")) {
+      return "Configurez un domaine vérifié dans Resend et ajoutez RESEND_FROM_EMAIL (ex: tickets@votredomaine.com).";
+    }
+    return "Vérifiez RESEND_API_KEY et l'adresse expéditeur RESEND_FROM_EMAIL.";
+  }
+  return undefined;
+}
+
+async function sendEmail(to: string, subject: string, html: string): Promise<SendEmailResult> {
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
   if (!RESEND_API_KEY) {
     console.error("RESEND_API_KEY not configured");
-    return false;
+    return { ok: false, error: "RESEND_API_KEY not configured" };
   }
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -118,7 +147,7 @@ async function sendEmail(to: string, subject: string, html: string): Promise<boo
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: "GoEvent <onboarding@resend.dev>",
+      from: getFromAddress(),
       to: [to],
       subject,
       html,
@@ -128,10 +157,12 @@ async function sendEmail(to: string, subject: string, html: string): Promise<boo
   if (!res.ok) {
     const err = await res.text();
     console.error("Resend error:", res.status, err);
-    return false;
+    const hint = getResendHint(res.status, err);
+    return { ok: false, status: res.status, error: hint ? `${err} | ${hint}` : err };
   }
+
   await res.text();
-  return true;
+  return { ok: true };
 }
 
 Deno.serve(async (req) => {
@@ -174,7 +205,7 @@ Deno.serve(async (req) => {
       ticket_codes: Array.isArray(ticket_codes) ? ticket_codes : [],
     };
 
-    const customerSent = await sendEmail(
+    const customerEmailResult = await sendEmail(
       email,
       `Votre réservation pour ${event_title} est confirmée ! 🎉`,
       customerEmailHtml(emailParams)
@@ -203,14 +234,29 @@ Deno.serve(async (req) => {
               `Nouvelle réservation: ${event_title}`,
               adminEmailHtml(adminEmailParams)
             );
-            if (sent) adminSent = true;
+            if (sent.ok) adminSent = true;
           }
         }
       }
     }
 
+    if (!customerEmailResult.ok) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Échec de l'envoi de l'email client",
+          details: customerEmailResult.error || "Erreur inconnue",
+          admin_notified: adminSent,
+        }),
+        {
+          status: 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
     return new Response(
-      JSON.stringify({ success: true, customer_email_sent: customerSent, admin_notified: adminSent }),
+      JSON.stringify({ success: true, customer_email_sent: true, admin_notified: adminSent }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: unknown) {
