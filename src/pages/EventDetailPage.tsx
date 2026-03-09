@@ -278,8 +278,8 @@ const EventDetailPage = () => {
 
               {/* Price + CTA */}
               <Card className="border-border/50 overflow-hidden shadow-card">
-                <div className="p-5 flex items-center justify-between bg-accent/30">
-                  <div>
+                <div className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-accent/30">
+                  <div className="flex-1">
                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
                       {hasTiers ? "À partir de" : "Prix par billet"}
                     </p>
@@ -290,7 +290,7 @@ const EventDetailPage = () => {
                   </div>
                   <Button
                     disabled={soldOut}
-                    className="gradient-go text-primary-foreground shadow-go px-6 h-12 text-base font-semibold"
+                    className="gradient-go text-primary-foreground shadow-go px-8 h-14 text-lg font-bold w-full sm:w-auto"
                     onClick={() => setBookingOpen(true)}
                   >
                     {soldOut ? "Complet" : "Réserver"}
