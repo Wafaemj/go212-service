@@ -90,10 +90,10 @@ function customerEmailHtml(p: {
     </td></tr>
   </table>
 
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff7ed;border:1px solid #fed7aa;border-radius:12px;margin-bottom:32px">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0fdf4;border:1px solid #86efac;border-radius:12px;margin-bottom:32px">
     <tr><td align="center" style="padding:20px">
-      <p style="margin:0 0 4px;font-size:11px;color:#9a3412;text-transform:uppercase;letter-spacing:1px;font-weight:600">Montant total</p>
-      <p style="margin:0;font-size:32px;font-weight:800;color:#ea580c">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</p>
+      <p style="margin:0 0 4px;font-size:11px;color:#166534;text-transform:uppercase;letter-spacing:1px;font-weight:600">Montant total</p>
+      <p style="margin:0;font-size:32px;font-weight:800;color:#16a34a">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</p>
     </td></tr>
   </table>
 
