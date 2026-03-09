@@ -33,6 +33,7 @@ function customerEmailHtml(p: {
   full_name: string; event_title: string; event_date: string;
   event_location: string; quantity: number; total_price: number;
   currency: string; booking_id: string; ticket_codes: string[];
+  tier_name?: string;
 }): string {
   const ticketRows = (p.ticket_codes || []).map((code, i) => `
     <tr><td style="padding:20px 0;border-bottom:1px solid #e5e7eb">
