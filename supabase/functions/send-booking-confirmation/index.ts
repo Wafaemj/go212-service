@@ -200,7 +200,8 @@ async function sendEmail(to: string, subject: string, html: string, attachments?
     return { ok: false, error: err };
   }
 
-  await res.text();
+  const resBody = await res.text();
+  console.log("Resend success:", resBody, attachments ? `with ${attachments.length} attachment(s)` : "no attachments");
   return { ok: true };
 }
 
