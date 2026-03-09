@@ -469,7 +469,7 @@ const AdminDashboard = () => {
           <Button
             size="sm"
             className="gradient-go text-primary-foreground shadow-go ml-auto"
-            onClick={() => { setForm(emptyForm); setEditingId(null); setImageFile(null); setImagePreview(null); setView("form"); }}
+            onClick={() => { setForm(emptyForm); setEditingId(null); setImageFile(null); setImagePreview(null); setTiers([]); setView("form"); }}
           >
             <Plus className="h-4 w-4 mr-1" /> Ajouter un événement
           </Button>
