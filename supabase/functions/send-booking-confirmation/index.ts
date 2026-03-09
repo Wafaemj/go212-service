@@ -175,17 +175,22 @@ function getFromAddress(): string {
   return "Go212 Events <onboarding@resend.dev>";
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<{ ok: boolean; error?: string }> {
+async function sendEmail(to: string, subject: string, html: string, attachments?: { filename: string; content: string }[]): Promise<{ ok: boolean; error?: string }> {
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
   if (!RESEND_API_KEY) {
     console.error("RESEND_API_KEY not configured");
     return { ok: false, error: "RESEND_API_KEY not configured" };
   }
 
+  const payload: Record<string, unknown> = { from: getFromAddress(), to: [to], subject, html };
+  if (attachments && attachments.length > 0) {
+    payload.attachments = attachments;
+  }
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: getFromAddress(), to: [to], subject, html }),
+    body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
@@ -196,6 +201,109 @@ async function sendEmail(to: string, subject: string, html: string): Promise<{ o
 
   await res.text();
   return { ok: true };
+}
+
+// ══════ PDF GENERATION ══════
+async function generateTicketPdfBytes(p: {
+  booking_id: string; event_title: string; event_date: string; event_location: string;
+  tier_name: string | null; price: number; currency: string; ticket_codes: string[];
+  full_name: string; quantity: number;
+}): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const fontMono = await doc.embedFont(StandardFonts.Courier);
+
+  // Load logo
+  let logoImage: Awaited<ReturnType<typeof doc.embedJpg>> | null = null;
+  try {
+    const logoRes = await fetch("https://nkkrvxxhohgqybgxsqms.supabase.co/storage/v1/object/public/event-images/go212-logo-green.png");
+    const logoBytes = new Uint8Array(await logoRes.arrayBuffer());
+    logoImage = await doc.embedJpg(logoBytes);
+  } catch (e) { console.warn("Logo load failed:", e); }
+
+  const GREEN = rgb(34 / 255, 197 / 255, 94 / 255);
+  const DARK = rgb(17 / 255, 24 / 255, 39 / 255);
+  const GRAY = rgb(107 / 255, 114 / 255, 128 / 255);
+  const WHITE = rgb(1, 1, 1);
+  const LIGHT = rgb(249 / 255, 250 / 255, 251 / 255);
+  const now = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+
+  for (let i = 0; i < p.ticket_codes.length; i++) {
+    const page = doc.addPage([595, 420]); // A5 landscape
+    const { width: W, height: H } = page.getSize();
+
+    // Top green bar
+    page.drawRectangle({ x: 0, y: H - 8, width: W, height: 8, color: GREEN });
+
+    // Logo
+    if (logoImage) {
+      page.drawImage(logoImage, { x: 20, y: H - 65, width: 45, height: 45 });
+    }
+
+    // Header text
+    page.drawText("GO212 — BILLET ÉLECTRONIQUE", { x: 75, y: H - 35, size: 10, font: fontBold, color: GREEN });
+    page.drawText(`COMMANDE N° ${p.booking_id.slice(0, 8).toUpperCase()}`, { x: 75, y: H - 50, size: 8, font, color: GRAY });
+    page.drawText(`Billet ${i + 1} / ${p.ticket_codes.length}`, { x: 75, y: H - 62, size: 8, font, color: GRAY });
+
+    // Order ref top-right
+    page.drawText(now, { x: W - 100, y: H - 35, size: 8, font, color: GRAY });
+
+    // Separator
+    page.drawRectangle({ x: 20, y: H - 75, width: W - 40, height: 0.5, color: LIGHT });
+
+    // QR Code (right side)
+    const qrSize = 140;
+    const qrX = W - qrSize - 30;
+    const qrY = H - 80 - qrSize;
+    try {
+      const qrRes = await fetch(`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(p.ticket_codes[i])}&format=png&margin=8`);
+      const qrBytes = new Uint8Array(await qrRes.arrayBuffer());
+      const qrImg = await doc.embedPng(qrBytes);
+      page.drawImage(qrImg, { x: qrX, y: qrY, width: qrSize, height: qrSize });
+    } catch { /* skip */ }
+
+    // Ticket code under QR
+    const codeText = p.ticket_codes[i];
+    const codeWidth = fontMono.widthOfTextAtSize(codeText, 5);
+    page.drawText(codeText, { x: qrX + (qrSize - codeWidth) / 2, y: qrY - 12, size: 5, font: fontMono, color: GRAY });
+
+    // Event title (left side)
+    const leftW = qrX - 40;
+    page.drawText(truncateText(p.event_title, fontBold, 16, leftW), { x: 25, y: H - 100, size: 16, font: fontBold, color: DARK });
+
+    // Details grid
+    const detailsStartY = H - 135;
+    const details: [string, string][] = [
+      ["Catégorie", p.tier_name || "Standard"],
+      ["Prix", p.price === 0 ? "Gratuit" : `${p.price} ${p.currency}`],
+      ["Lieu", p.event_location || "—"],
+      ["Date", p.event_date || "—"],
+      ["Acheteur", p.full_name],
+      ["Date d'achat", now],
+    ];
+
+    details.forEach(([label, value], idx) => {
+      const y = detailsStartY - idx * 20;
+      page.drawText(label, { x: 25, y, size: 8, font, color: GRAY });
+      page.drawText(truncateText(value, fontBold, 9, leftW - 90), { x: 110, y, size: 9, font: fontBold, color: DARK });
+    });
+
+    // Footer green bar
+    page.drawRectangle({ x: 0, y: 0, width: W, height: 22, color: GREEN });
+    const footerText = "SOLUTION BILLETTERIE © GO212.MA";
+    const footerW = fontBold.widthOfTextAtSize(footerText, 7);
+    page.drawText(footerText, { x: (W - footerW) / 2, y: 7, size: 7, font: fontBold, color: WHITE });
+  }
+
+  return await doc.save();
+}
+
+function truncateText(text: string, font: { widthOfTextAtSize: (t: string, s: number) => number }, size: number, maxW: number): string {
+  if (font.widthOfTextAtSize(text, size) <= maxW) return text;
+  let t = text;
+  while (t.length > 3 && font.widthOfTextAtSize(t + "…", size) > maxW) t = t.slice(0, -1);
+  return t + "…";
 }
 
 Deno.serve(async (req) => {
