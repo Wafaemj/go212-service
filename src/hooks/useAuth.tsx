@@ -155,6 +155,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await supabase.auth.signOut();
     if (mountedRef.current) {
       setIsAdmin(false);
+      setIsStaff(false);
     }
   }, []);
 
