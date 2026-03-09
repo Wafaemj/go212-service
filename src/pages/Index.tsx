@@ -13,6 +13,7 @@ import washHero from "@/assets/wash-hero.jpg";
 import cleanHero from "@/assets/clean-hero.jpg";
 import fixHero from "@/assets/fix-hero.jpg";
 import printHero from "@/assets/print-hero.jpg";
+import goEventHero from "@/assets/goevent-hero.jpg";
 
 const services = [
   { title: "GoRide", description: "Location de motos électriques à autonomie illimitée.", image: motoHero, path: "/goride", imageContain: true },
