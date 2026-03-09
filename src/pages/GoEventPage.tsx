@@ -117,7 +117,7 @@ const GoEventPage = () => {
             <h2 className="font-display text-lg font-bold text-foreground">Explorer par catégorie</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const Icon = cat.icon;
               const isActive = categoryFilter === cat.value;
               return (
