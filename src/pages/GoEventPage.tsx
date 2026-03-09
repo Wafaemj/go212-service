@@ -6,7 +6,7 @@ import { SEO } from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { Calendar, MapPin, Ticket, Clock, Search, Music, Mic2, Trophy, Sparkles, PartyPopper, GraduationCap, X, SlidersHorizontal } from "lucide-react";
+import { Calendar, MapPin, Ticket, Clock, Search, Music, Mic2, Trophy, ALargeSmall, PartyPopper, GraduationCap, X, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -29,7 +29,7 @@ interface Event {
 }
 
 const CATEGORIES = [
-  { label: "Tous", value: "", icon: Sparkles },
+  { label: "Tous", value: "", icon: ALargeSmall },
   { label: "Concert", value: "Concert", icon: Music },
   { label: "Festival", value: "Festival", icon: PartyPopper },
   { label: "Conférence", value: "Conférence", icon: Mic2 },
