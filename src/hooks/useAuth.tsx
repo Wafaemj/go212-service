@@ -138,10 +138,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error as Error | null };
 
-    // After successful sign-in, directly check admin (onAuthStateChange will also fire)
     if (data.user) {
-      const admin = await resolveAdminStatus(data.user.id);
-      if (mountedRef.current) setIsAdmin(admin);
+      const [admin, staff] = await Promise.all([
+        resolveRoleStatus(data.user.id, "admin"),
+        resolveRoleStatus(data.user.id, "staff"),
+      ]);
+      if (mountedRef.current) {
+        setIsAdmin(admin);
+        setIsStaff(staff);
+      }
     }
     return { error: null };
   }, []);
