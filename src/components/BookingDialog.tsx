@@ -95,7 +95,7 @@ export default function BookingDialog({
 
   const reset = () => {
     setStep(initialStep); setSelectedTier(null); setQuantity(1);
-    setName(""); setEmail(""); setPhone(""); setError(""); setSubmitting(false); setConfirmedName("");
+    setName(""); setEmail(""); setPhone(""); setError(""); setSubmitting(false); setConfirmedName(""); setGeneratingPdf(false);
   };
 
   const handleClose = (val: boolean) => { if (!val) reset(); onOpenChange(val); };
