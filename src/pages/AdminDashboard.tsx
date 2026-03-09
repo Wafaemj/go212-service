@@ -105,7 +105,7 @@ const AdminDashboard = () => {
   // ─── Auth guard ───
   useEffect(() => {
     if (!authLoading && (!user || !isAdmin)) {
-      navigate("/login", { replace: true });
+      navigate("/go212-auth-x9k4m", { replace: true });
     }
   }, [user, isAdmin, authLoading, navigate]);
 

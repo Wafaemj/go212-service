@@ -45,7 +45,7 @@ const StaffScannerPage = () => {
   // Auth guard — staff or admin only
   useEffect(() => {
     if (!authLoading && (!user || (!isStaff && !isAdmin))) {
-      navigate("/login", { replace: true });
+      navigate("/go212-auth-x9k4m", { replace: true });
     }
   }, [user, isStaff, isAdmin, authLoading, navigate]);
 
