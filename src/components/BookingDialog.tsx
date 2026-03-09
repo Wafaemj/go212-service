@@ -14,8 +14,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Minus, Plus, Ticket, User, Mail, Phone,
   PartyPopper, ArrowRight, ArrowLeft, CheckCircle2,
-  Gem, ExternalLink,
+  Gem, ExternalLink, Download, Loader2,
 } from "lucide-react";
+import { generateTicketPdf, type TicketPdfData } from "@/lib/generate-ticket-pdf";
 import { z } from "zod";
 
 const bookingSchema = z.object({
