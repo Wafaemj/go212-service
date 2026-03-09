@@ -83,7 +83,7 @@ function customerEmailHtml(p: {
       <table width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:110px">📅 Date</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_date || "À confirmer")}</td></tr>
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">📍 Lieu</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_location || "À confirmer")}</td></tr>
-        ${p.tier_name ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏅 Niveau</td><td style="padding:6px 0;font-size:13px;color:#ea580c;font-weight:700">${esc(p.tier_name)}</td></tr>` : ""}
+        ${p.tier_name ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏅 Niveau</td><td style="padding:6px 0;font-size:13px;color:#16a34a;font-weight:700">${esc(p.tier_name)}</td></tr>` : ""}
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🎫 Billets</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${p.quantity}</td></tr>
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏷️ Réf</td><td style="padding:6px 0;font-family:'Courier New',monospace;font-size:13px;color:#111827;font-weight:600">${p.booking_id.slice(0, 8).toUpperCase()}</td></tr>
       </table>
