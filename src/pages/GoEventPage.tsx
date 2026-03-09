@@ -6,7 +6,7 @@ import { SEO } from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { Calendar, MapPin, Ticket, Clock, Search, Music, Mic2, Trophy, ALargeSmall, PartyPopper, GraduationCap, X, SlidersHorizontal } from "lucide-react";
+import { Calendar, MapPin, Ticket, Clock, Search, Music, Mic2, Trophy, ALargeSmall, PartyPopper, GraduationCap, X, SlidersHorizontal, Tag } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -28,14 +28,21 @@ interface Event {
   category: string | null;
 }
 
-const CATEGORIES = [
-  { label: "Tous", value: "", icon: ALargeSmall },
-  { label: "Concert", value: "Concert", icon: Music },
-  { label: "Festival", value: "Festival", icon: PartyPopper },
-  { label: "Conférence", value: "Conférence", icon: Mic2 },
-  { label: "Sport", value: "Sport", icon: Trophy },
-  { label: "Formation", value: "Formation", icon: GraduationCap },
-];
+const ICON_MAP: Record<string, React.ComponentType<any>> = {
+  "music": Music,
+  "party-popper": PartyPopper,
+  "mic-2": Mic2,
+  "trophy": Trophy,
+  "graduation-cap": GraduationCap,
+  "tag": Tag,
+};
+
+interface DBCategory {
+  id: string;
+  name: string;
+  icon: string;
+  sort_order: number;
+}
 
 const GoEventPage = () => {
   const [events, setEvents] = useState<Event[]>([]);
