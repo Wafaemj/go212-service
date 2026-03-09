@@ -115,6 +115,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }).catch(() => {
       if (mountedRef.current) {
         setIsAdmin(false);
+        setIsStaff(false);
         setLoading(false);
       }
     });
