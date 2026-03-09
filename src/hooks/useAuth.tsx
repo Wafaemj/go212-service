@@ -10,7 +10,7 @@ interface AuthContextType {
   isAdmin: boolean;
   isStaff: boolean;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: Error | null; isAdmin?: boolean; isStaff?: boolean }>;
   signOut: () => Promise<void>;
 }
 
@@ -134,12 +134,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string): Promise<{ error: Error | null; isAdmin?: boolean; isStaff?: boolean }> => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error as Error | null };
 
+    let admin = false;
+    let staff = false;
     if (data.user) {
-      const [admin, staff] = await Promise.all([
+      [admin, staff] = await Promise.all([
         resolveRoleStatus(data.user.id, "admin"),
         resolveRoleStatus(data.user.id, "staff"),
       ]);
@@ -148,7 +150,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setIsStaff(staff);
       }
     }
-    return { error: null };
+    return { error: null, isAdmin: admin, isStaff: staff };
   }, []);
 
   const signOut = useCallback(async () => {
