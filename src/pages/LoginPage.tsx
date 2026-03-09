@@ -11,17 +11,18 @@ import { motion } from "framer-motion";
 import { Lock, Loader2 } from "lucide-react";
 
 const LoginPage = () => {
-  const { signIn, user, isAdmin, loading } = useAuth();
+  const { signIn, user, isAdmin, isStaff, loading } = useAuth();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   useEffect(() => {
-    if (!loading && user && isAdmin) {
-      navigate("/admin", { replace: true });
+    if (!loading && user) {
+      if (isAdmin) navigate("/admin", { replace: true });
+      else if (isStaff) navigate("/staff", { replace: true });
     }
-  }, [loading, user, isAdmin, navigate]);
+  }, [loading, user, isAdmin, isStaff, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

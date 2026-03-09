@@ -8,6 +8,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   isAdmin: boolean;
+  isStaff: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -15,14 +16,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-async function resolveAdminStatus(userId: string): Promise<boolean> {
+async function resolveRoleStatus(userId: string, role: "admin" | "staff"): Promise<boolean> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), AUTH_TIMEOUT);
 
     const { data, error } = await supabase.rpc("has_role", {
       _user_id: userId,
-      _role: "admin",
+      _role: role,
     });
 
     clearTimeout(timer);
@@ -37,15 +38,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isStaff, setIsStaff] = useState(false);
   const [loading, setLoading] = useState(true);
   const mountedRef = useRef(true);
 
-  // Deferred admin check — runs outside auth lock via setTimeout
-  const checkAdminDeferred = useCallback((userId: string) => {
+  const checkRolesDeferred = useCallback((userId: string) => {
     setTimeout(() => {
       if (!mountedRef.current) return;
-      resolveAdminStatus(userId).then((admin) => {
-        if (mountedRef.current) setIsAdmin(admin);
+      Promise.all([
+        resolveRoleStatus(userId, "admin"),
+        resolveRoleStatus(userId, "staff"),
+      ]).then(([admin, staff]) => {
+        if (mountedRef.current) {
+          setIsAdmin(admin);
+          setIsStaff(staff);
+        }
       });
     }, 0);
   }, []);
@@ -64,9 +71,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (!newSession?.user) {
         setIsAdmin(false);
+        setIsStaff(false);
       } else {
-        // Defer admin check completely outside the callback
-        checkAdminDeferred(newSession.user.id);
+        checkRolesDeferred(newSession.user.id);
       }
 
       // If init already ran, make sure loading is false
@@ -84,24 +91,31 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(restored?.user ?? null);
 
       if (restored?.user) {
-        resolveAdminStatus(restored.user.id).then((admin) => {
+        Promise.all([
+          resolveRoleStatus(restored.user.id, "admin"),
+          resolveRoleStatus(restored.user.id, "staff"),
+        ]).then(([admin, staff]) => {
           if (mountedRef.current) {
             setIsAdmin(admin);
+            setIsStaff(staff);
             setLoading(false);
           }
         }).catch(() => {
           if (mountedRef.current) {
             setIsAdmin(false);
+            setIsStaff(false);
             setLoading(false);
           }
         });
       } else {
         setIsAdmin(false);
+        setIsStaff(false);
         setLoading(false);
       }
     }).catch(() => {
       if (mountedRef.current) {
         setIsAdmin(false);
+        setIsStaff(false);
         setLoading(false);
       }
     });
@@ -124,10 +138,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error as Error | null };
 
-    // After successful sign-in, directly check admin (onAuthStateChange will also fire)
     if (data.user) {
-      const admin = await resolveAdminStatus(data.user.id);
-      if (mountedRef.current) setIsAdmin(admin);
+      const [admin, staff] = await Promise.all([
+        resolveRoleStatus(data.user.id, "admin"),
+        resolveRoleStatus(data.user.id, "staff"),
+      ]);
+      if (mountedRef.current) {
+        setIsAdmin(admin);
+        setIsStaff(staff);
+      }
     }
     return { error: null };
   }, []);
@@ -136,11 +155,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await supabase.auth.signOut();
     if (mountedRef.current) {
       setIsAdmin(false);
+      setIsStaff(false);
     }
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, session, isAdmin, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, isAdmin, isStaff, loading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
