@@ -103,6 +103,11 @@ const AdminDashboard = () => {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const [categories, setCategories] = useState<Array<{ id: string; name: string; icon: string; sort_order: number }>>([]);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryIcon, setNewCategoryIcon] = useState("tag");
+  const [savingCategory, setSavingCategory] = useState(false);
+
   // ─── Auth guard ───
   useEffect(() => {
     if (!authLoading && (!user || !isAdmin)) {
@@ -111,8 +116,40 @@ const AdminDashboard = () => {
   }, [user, isAdmin, authLoading, navigate]);
 
   useEffect(() => {
-    if (isAdmin) { fetchEvents(); fetchBookings(); fetchRecentScans(); }
+    if (isAdmin) { fetchEvents(); fetchBookings(); fetchRecentScans(); fetchCategories(); }
   }, [isAdmin]);
+
+  const fetchCategories = async () => {
+    const { data } = await supabase
+      .from("event_categories")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if (data) setCategories(data as any);
+  };
+
+  const addCategory = async () => {
+    const name = newCategoryName.trim();
+    if (!name) return;
+    setSavingCategory(true);
+    const maxOrder = categories.length > 0 ? Math.max(...categories.map(c => c.sort_order)) + 1 : 0;
+    const { error } = await supabase.from("event_categories").insert({ name, icon: newCategoryIcon, sort_order: maxOrder });
+    setSavingCategory(false);
+    if (error) {
+      toast({ title: "Erreur", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Catégorie ajoutée" });
+      setNewCategoryName("");
+      setNewCategoryIcon("tag");
+      fetchCategories();
+    }
+  };
+
+  const deleteCategory = async (id: string) => {
+    if (!confirm("Supprimer cette catégorie ?")) return;
+    const { error } = await supabase.from("event_categories").delete().eq("id", id);
+    if (error) toast({ title: "Erreur", description: error.message, variant: "destructive" });
+    else { toast({ title: "Catégorie supprimée" }); fetchCategories(); }
+  };
 
   // ─── Data fetchers ───
   const fetchEvents = async () => {
