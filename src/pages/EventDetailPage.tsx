@@ -131,7 +131,7 @@ const EventDetailPage = () => {
       const eventDate = format(new Date(event.starts_at), "EEEE d MMMM yyyy 'à' HH:mm", { locale: fr });
       const eventLocation = event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "");
 
-      await supabase.functions.invoke("send-booking-confirmation", {
+      const { data: fnData } = await supabase.functions.invoke("send-booking-confirmation", {
         body: {
           booking_id: bookingId,
           event_id: event.id,
@@ -148,8 +148,16 @@ const EventDetailPage = () => {
           tier_id: tier_id || null,
         },
       });
+
+      // Capture ticket codes for PDF download
+      if (fnData?.ticket_codes && Array.isArray(fnData.ticket_codes)) {
+        setBookingResult({ bookingRef: bookingId, ticketCodes: fnData.ticket_codes });
+      } else {
+        setBookingResult({ bookingRef: bookingId, ticketCodes: [] });
+      }
     } catch (emailErr) {
       console.warn("Email sending failed:", emailErr);
+      setBookingResult({ bookingRef: bookingId, ticketCodes: [] });
     }
 
     setEvent(prev => prev ? { ...prev, sold_tickets: prev.sold_tickets + quantity } : null);
