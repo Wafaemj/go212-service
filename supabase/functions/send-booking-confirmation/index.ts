@@ -24,23 +24,11 @@ function validate(body: Record<string, unknown>): string | null {
 }
 
 function ticketQrUrl(code: string): string {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(code)}&format=png`;
+  return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(code)}&format=png&margin=10`;
 }
 
-function ticketsHtml(ticketCodes: string[]): string {
-  if (!ticketCodes || ticketCodes.length === 0) return "";
-  return `
-    <div style="margin-top:24px;padding-top:20px;border-top:1px solid #f0f0f0">
-      <h2 style="margin:0 0 16px;font-size:18px;color:#18181b;text-align:center">🎫 Vos Billets</h2>
-      <p style="color:#71717a;font-size:13px;text-align:center;margin-bottom:20px">Présentez le QR code à l'entrée de l'événement. Chaque billet est unique et ne peut être utilisé qu'une seule fois.</p>
-      ${ticketCodes.map((code, i) => `
-        <div style="border:2px solid #f0f0f0;border-radius:12px;padding:16px;margin-bottom:12px;text-align:center;background:#fafafa">
-          <div style="color:#71717a;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Billet ${i + 1}/${ticketCodes.length}</div>
-          <img src="${ticketQrUrl(code)}" alt="QR Code Billet ${i + 1}" width="200" height="200" style="display:block;margin:0 auto 8px"/>
-          <div style="font-family:monospace;font-size:11px;color:#a1a1aa;word-break:break-all">${code}</div>
-        </div>
-      `).join("")}
-    </div>`;
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function customerEmailHtml(p: {
@@ -48,79 +36,175 @@ function customerEmailHtml(p: {
   event_location: string; quantity: number; total_price: number;
   currency: string; booking_id: string; ticket_codes: string[];
 }): string {
+  const formattedDate = p.event_date ? new Date(p.event_date).toLocaleDateString("fr-FR", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "À confirmer";
+
+  const ticketRows = (p.ticket_codes || []).map((code, i) => `
+    <tr><td style="padding:20px 0;border-bottom:1px solid #e5e7eb">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td width="140" valign="top" style="padding-right:20px">
+          <img src="${ticketQrUrl(code)}" alt="QR Billet ${i + 1}" width="130" height="130" style="display:block;border:1px solid #e5e7eb;border-radius:8px"/>
+        </td>
+        <td valign="middle">
+          <p style="margin:0 0 4px;font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;font-weight:600">Billet ${i + 1} / ${p.ticket_codes.length}</p>
+          <p style="margin:0 0 8px;font-size:13px;color:#111827;font-weight:600">${esc(p.event_title)}</p>
+          <p style="margin:0;font-family:'Courier New',monospace;font-size:10px;color:#9ca3af;word-break:break-all">${esc(code)}</p>
+        </td>
+      </tr></table>
+    </td></tr>
+  `).join("");
+
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{margin:0;padding:0;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-.c{max-width:560px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08)}
-.h{background:linear-gradient(135deg,#f97316,#fb923c);padding:32px;text-align:center;color:#fff}
-.h h1{margin:0;font-size:24px}.b{padding:32px}.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f0f0f0}
-.row:last-child{border:none}.label{color:#71717a;font-size:13px}.val{font-weight:600;font-size:14px;color:#18181b}
-.total{background:#fff7ed;border-radius:12px;padding:16px;text-align:center;margin-top:20px}
-.total .amount{font-size:28px;font-weight:700;color:#f97316}
-.footer{text-align:center;padding:24px;color:#a1a1aa;font-size:12px}</style></head>
-<body><div class="c">
-<div class="h"><h1>🎉 Réservation Confirmée !</h1></div>
-<div class="b">
-<p style="color:#3f3f46;font-size:15px">Bonjour <strong>${p.full_name}</strong>,</p>
-<p style="color:#71717a;font-size:14px">Merci pour votre réservation ! Voici les détails :</p>
-<div class="row"><span class="label">Événement</span><span class="val">${p.event_title}</span></div>
-<div class="row"><span class="label">Date</span><span class="val">${p.event_date}</span></div>
-<div class="row"><span class="label">Lieu</span><span class="val">${p.event_location || "À confirmer"}</span></div>
-<div class="row"><span class="label">Billets</span><span class="val">${p.quantity}</span></div>
-<div class="row"><span class="label">Réf.</span><span class="val">${p.booking_id.slice(0, 8).toUpperCase()}</span></div>
-<div class="total"><div style="color:#71717a;font-size:12px;margin-bottom:4px">TOTAL</div>
-<div class="amount">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</div></div>
-${ticketsHtml(p.ticket_codes)}
-</div>
-<div class="footer">GoEvent — Votre plateforme d'événements</div>
-</div></body></html>`;
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confirmation de réservation</title></head>
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;padding:40px 20px">
+<tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%">
+
+<!-- Header -->
+<tr><td style="background:linear-gradient(135deg,#f97316,#ea580c);padding:40px 40px 30px;border-radius:16px 16px 0 0;text-align:center">
+  <h1 style="margin:0 0 4px;font-size:28px;font-weight:800;color:#ffffff;letter-spacing:-0.5px">Go<span style="opacity:0.9">212</span></h1>
+  <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:2px">Événements</p>
+</td></tr>
+
+<!-- Body -->
+<tr><td style="background-color:#ffffff;padding:40px">
+  <!-- Confirmation badge -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding-bottom:28px">
+    <div style="display:inline-block;background-color:#ecfdf5;border:1px solid #a7f3d0;border-radius:40px;padding:10px 28px">
+      <span style="color:#059669;font-size:14px;font-weight:600">✓ Réservation confirmée</span>
+    </div>
+  </td></tr></table>
+
+  <p style="margin:0 0 24px;font-size:16px;color:#374151;line-height:1.6">
+    Bonjour <strong style="color:#111827">${esc(p.full_name)}</strong>,<br>
+    Votre réservation a été enregistrée avec succès.
+  </p>
+
+  <!-- Event details card -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:28px">
+    <tr><td style="padding:24px">
+      <h2 style="margin:0 0 16px;font-size:18px;color:#111827;font-weight:700">${esc(p.event_title)}</h2>
+      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6b7280;width:110px">📅 Date</td>
+          <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${formattedDate}</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6b7280">📍 Lieu</td>
+          <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_location || "À confirmer")}</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6b7280">🎫 Billets</td>
+          <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${p.quantity}</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6b7280">🏷️ Référence</td>
+          <td style="padding:6px 0;font-family:'Courier New',monospace;font-size:13px;color:#111827;font-weight:600">${p.booking_id.slice(0, 8).toUpperCase()}</td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+
+  <!-- Total -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff7ed;border:1px solid #fed7aa;border-radius:12px;margin-bottom:32px">
+    <tr><td align="center" style="padding:20px">
+      <p style="margin:0 0 4px;font-size:11px;color:#9a3412;text-transform:uppercase;letter-spacing:1px;font-weight:600">Montant total</p>
+      <p style="margin:0;font-size:32px;font-weight:800;color:#ea580c">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</p>
+    </td></tr>
+  </table>
+
+  <!-- Tickets with QR codes -->
+  ${(p.ticket_codes && p.ticket_codes.length > 0) ? `
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden">
+    <tr><td style="background-color:#111827;padding:14px 24px">
+      <p style="margin:0;font-size:14px;font-weight:700;color:#ffffff">🎫 Vos billets électroniques</p>
+    </td></tr>
+    <tr><td style="padding:4px 24px 20px">
+      <p style="margin:12px 0 16px;font-size:12px;color:#6b7280;line-height:1.5">Présentez le QR code ci-dessous à l'entrée de l'événement. Chaque billet est unique et ne peut être utilisé qu'une seule fois.</p>
+      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+        ${ticketRows}
+      </table>
+    </td></tr>
+  </table>
+  ` : ""}
+
+</td></tr>
+
+<!-- Footer -->
+<tr><td style="background-color:#f9fafb;padding:28px 40px;border-radius:0 0 16px 16px;border-top:1px solid #e5e7eb;text-align:center">
+  <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#111827">Go212</p>
+  <p style="margin:0 0 4px;font-size:12px;color:#6b7280">Votre plateforme d'événements au Maroc</p>
+  <p style="margin:12px 0 0;font-size:11px;color:#9ca3af">Ce message est envoyé automatiquement suite à votre réservation.<br>En cas de question, contactez-nous à contact@go212.ma</p>
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body></html>`;
 }
 
 function adminEmailHtml(p: {
   full_name: string; email: string; phone: string; event_title: string;
   event_date: string; quantity: number; total_price: number; currency: string; booking_id: string;
 }): string {
+  const formattedDate = p.event_date ? new Date(p.event_date).toLocaleDateString("fr-FR", { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8">
-<style>body{margin:0;padding:0;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-.c{max-width:560px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08)}
-.h{background:#18181b;padding:24px 32px;color:#fff}.b{padding:32px}
-.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
-.label{color:#71717a}.val{font-weight:600;color:#18181b}
-.footer{text-align:center;padding:16px;color:#a1a1aa;font-size:12px}</style></head>
-<body><div class="c">
-<div class="h"><h1 style="margin:0;font-size:18px">📋 Nouvelle Réservation</h1></div>
-<div class="b">
-<div class="row"><span class="label">Événement</span><span class="val">${p.event_title}</span></div>
-<div class="row"><span class="label">Date</span><span class="val">${p.event_date}</span></div>
-<div class="row"><span class="label">Client</span><span class="val">${p.full_name}</span></div>
-<div class="row"><span class="label">Email</span><span class="val">${p.email}</span></div>
-<div class="row"><span class="label">Tél</span><span class="val">${p.phone}</span></div>
-<div class="row"><span class="label">Billets</span><span class="val">${p.quantity}</span></div>
-<div class="row"><span class="label">Total</span><span class="val">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</span></div>
-<div class="row"><span class="label">Réf</span><span class="val">${p.booking_id.slice(0, 8).toUpperCase()}</span></div>
-</div>
-<div class="footer">GoEvent Admin</div>
-</div></body></html>`;
+<html lang="fr"><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;padding:40px 20px">
+<tr><td align="center">
+<table width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%">
+
+<tr><td style="background-color:#111827;padding:24px 32px;border-radius:12px 12px 0 0">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td><p style="margin:0;font-size:18px;font-weight:700;color:#ffffff">📋 Nouvelle Réservation</p></td>
+    <td align="right"><span style="font-size:11px;color:#9ca3af;font-family:'Courier New',monospace">${p.booking_id.slice(0, 8).toUpperCase()}</span></td>
+  </tr></table>
+</td></tr>
+
+<tr><td style="background-color:#ffffff;padding:28px 32px">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+    ${[
+      ["Événement", p.event_title],
+      ["Date", formattedDate],
+      ["Client", p.full_name],
+      ["Email", p.email],
+      ["Téléphone", p.phone],
+      ["Billets", String(p.quantity)],
+      ["Total", p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`],
+    ].map(([label, val]) => `
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:13px;color:#6b7280;width:100px">${label}</td>
+      <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:13px;color:#111827;font-weight:600">${esc(val)}</td>
+    </tr>`).join("")}
+  </table>
+</td></tr>
+
+<tr><td style="background-color:#f9fafb;padding:16px 32px;border-radius:0 0 12px 12px;text-align:center">
+  <p style="margin:0;font-size:11px;color:#9ca3af">Go212 Admin — Notification automatique</p>
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body></html>`;
 }
 
-type SendEmailResult = {
-  ok: boolean;
-  error?: string;
-  status?: number;
-};
+type SendEmailResult = { ok: boolean; error?: string; status?: number };
 
 function getFromAddress(): string {
   const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
-  if (fromEmail) return `GoEvent <${fromEmail}>`;
-  return "GoEvent <onboarding@resend.dev>";
+  if (fromEmail) return `Go212 Events <${fromEmail}>`;
+  return "Go212 Events <onboarding@resend.dev>";
 }
 
 function getResendHint(status: number, errorText: string): string | undefined {
   const e = errorText.toLowerCase();
   if (status === 401 || status === 403) {
     if (e.includes("verify a domain") || e.includes("testing emails")) {
-      return "Configurez un domaine vérifié dans Resend et ajoutez RESEND_FROM_EMAIL (ex: tickets@votredomaine.com).";
+      return "Configurez un domaine vérifié dans Resend et ajoutez RESEND_FROM_EMAIL.";
     }
     return "Vérifiez RESEND_API_KEY et l'adresse expéditeur RESEND_FROM_EMAIL.";
   }
@@ -136,16 +220,8 @@ async function sendEmail(to: string, subject: string, html: string): Promise<Sen
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: getFromAddress(),
-      to: [to],
-      subject,
-      html,
-    }),
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: getFromAddress(), to: [to], subject, html }),
   });
 
   if (!res.ok) {
@@ -201,7 +277,7 @@ Deno.serve(async (req) => {
 
     const customerEmailResult = await sendEmail(
       email,
-      `Votre réservation pour ${event_title} est confirmée ! 🎉`,
+      `✅ Réservation confirmée — ${event_title}`,
       customerEmailHtml(emailParams)
     );
 
@@ -223,18 +299,13 @@ Deno.serve(async (req) => {
         const adminEmailParams = { full_name, email, phone, event_title, event_date, quantity, total_price, currency, booking_id };
         for (const profile of adminProfiles) {
           if (profile.email) {
-            const sent = await sendEmail(
-              profile.email,
-              `Nouvelle réservation: ${event_title}`,
-              adminEmailHtml(adminEmailParams)
-            );
+            const sent = await sendEmail(profile.email, `Nouvelle réservation: ${event_title}`, adminEmailHtml(adminEmailParams));
             if (sent.ok) adminSent = true;
           }
         }
       }
     }
 
-    // Return success even if email failed — booking is already confirmed
     return new Response(
       JSON.stringify({
         success: customerEmailResult.ok,

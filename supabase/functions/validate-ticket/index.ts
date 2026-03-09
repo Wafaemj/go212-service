@@ -27,16 +27,17 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } }
     );
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await anonClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
+    // Use getUser instead of getClaims for better compatibility
+    const { data: { user: authUser }, error: authError } = await anonClient.auth.getUser();
+    if (authError || !authUser) {
+      console.error("Auth error:", authError);
       return new Response(JSON.stringify({ error: "Token invalide" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const userId = claimsData.claims.sub as string;
+    const userId = authUser.id;
 
     // Check admin role using service client
     const serviceClient = createClient(
@@ -56,46 +57,50 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Parse ticket code
+    // Parse ticket code — accept any non-empty trimmed string
     const body = await req.json();
-    const ticketCode = (body.ticket_code || "").trim().toLowerCase();
+    const ticketCode = (body.ticket_code || "").trim();
 
-    if (!ticketCode || !/^[a-f0-9]+$/.test(ticketCode) || ticketCode.length < 8) {
+    if (!ticketCode || ticketCode.length < 4) {
       return new Response(JSON.stringify({ error: "Code de ticket invalide" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Look up the ticket (exact match first, then prefix match for partial codes)
+    // Normalize to lowercase for hex codes
+    const normalizedCode = ticketCode.toLowerCase();
+
+    // Look up the ticket — try exact match first, then prefix match
     let ticket;
     let ticketError;
 
-    if (ticketCode.length === 32) {
-      const result = await serviceClient
-        .from("tickets")
-        .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
-        .eq("ticket_code", ticketCode)
-        .single();
-      ticket = result.data;
-      ticketError = result.error;
+    // Exact match (32-char hex)
+    const exactResult = await serviceClient
+      .from("tickets")
+      .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
+      .eq("ticket_code", normalizedCode)
+      .maybeSingle();
+
+    if (exactResult.data) {
+      ticket = exactResult.data;
     } else {
-      // Prefix match for partial codes (e.g. from manual entry)
-      const result = await serviceClient
+      // Prefix match for partial codes
+      const prefixResult = await serviceClient
         .from("tickets")
         .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
-        .like("ticket_code", `${ticketCode}%`)
+        .like("ticket_code", `${normalizedCode}%`)
         .limit(2);
-      
-      if (result.data && result.data.length === 1) {
-        ticket = result.data[0];
-      } else if (result.data && result.data.length > 1) {
+
+      if (prefixResult.data && prefixResult.data.length === 1) {
+        ticket = prefixResult.data[0];
+      } else if (prefixResult.data && prefixResult.data.length > 1) {
         return new Response(JSON.stringify({ error: "Code trop court — plusieurs tickets correspondent. Veuillez scanner le QR code complet.", valid: false }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       } else {
-        ticketError = result.error || { message: "not found" };
+        ticketError = prefixResult.error || { message: "not found" };
       }
     }
 
@@ -119,7 +124,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Atomically mark as scanned (use a WHERE to prevent race condition)
+    // Atomically mark as scanned
     const { data: updated, error: updateError } = await serviceClient
       .from("tickets")
       .update({
@@ -128,7 +133,7 @@ Deno.serve(async (req) => {
         scanned_by: userId,
       })
       .eq("id", ticket.id)
-      .eq("is_scanned", false) // atomic guard
+      .eq("is_scanned", false)
       .select("id")
       .single();
 
@@ -139,7 +144,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Get booking + event info for display
+    // Get booking + event info
     const { data: booking } = await serviceClient
       .from("event_bookings")
       .select("full_name, email, phone")
@@ -156,7 +161,7 @@ Deno.serve(async (req) => {
       JSON.stringify({
         valid: true,
         message: "Ticket validé avec succès ✅",
-        ticket_code: ticketCode,
+        ticket_code: ticket.ticket_code,
         attendee: booking?.full_name || "Inconnu",
         email: booking?.email || "",
         event_title: event?.title || "",
