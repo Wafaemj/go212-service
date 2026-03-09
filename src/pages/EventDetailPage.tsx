@@ -247,13 +247,23 @@ const EventDetailPage = () => {
                   <Calendar className="h-4 w-4 text-primary" />
                   <span className="text-sm font-medium">{format(new Date(event.starts_at), "EEEE d MMMM yyyy", { locale: fr })}</span>
                 </div>
-                <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent/60 border border-border/50">
-                  <Clock className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">
-                    {format(new Date(event.starts_at), "HH:mm")}
-                    {event.ends_at && ` — ${format(new Date(event.ends_at), "HH:mm")}`}
-                  </span>
-                </div>
+                {(() => {
+                  const startTime = format(new Date(event.starts_at), "HH:mm");
+                  const hasTime = startTime !== "00:00";
+                  if (!hasTime) return null;
+                  return (
+                    <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent/60 border border-border/50">
+                      <Clock className="h-4 w-4 text-primary" />
+                      <span className="text-sm font-medium">
+                        {startTime}
+                        {event.ends_at && (() => {
+                          const endTime = format(new Date(event.ends_at), "HH:mm");
+                          return endTime !== "00:00" ? ` — ${endTime}` : "";
+                        })()}
+                      </span>
+                    </div>
+                  );
+                })()}
                 {event.city && (
                   <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent/60 border border-border/50">
                     <MapPin className="h-4 w-4 text-primary" />
