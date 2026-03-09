@@ -123,7 +123,7 @@ const EventDetailPage = () => {
 
       await supabase.functions.invoke("send-booking-confirmation", {
         body: {
-          booking_id: bookingData.id,
+          booking_id: bookingId,
           event_title: event.title,
           full_name: name,
           email,

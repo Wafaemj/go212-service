@@ -427,6 +427,10 @@ export default function BookingDialog({
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden border-border/50 bg-background gap-0">
+        <VisuallyHidden.Root>
+          <DialogTitle>Réservation - {eventTitle}</DialogTitle>
+          <DialogDescription>Réservez vos billets pour {eventTitle}</DialogDescription>
+        </VisuallyHidden.Root>
         {headerContent}
         {bodyContent}
       </DialogContent>
