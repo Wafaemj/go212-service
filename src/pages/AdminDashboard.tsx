@@ -119,7 +119,10 @@ const AdminDashboard = () => {
       });
 
       if (error) {
-        setScanResult({ valid: false, message: "Erreur de connexion" });
+        // Edge function returns error body in data even on non-2xx
+        const errorData = data as Record<string, unknown> | null;
+        const msg = (errorData?.error as string) || (errorData?.message as string) || "Erreur de connexion";
+        setScanResult({ valid: false, message: msg });
       } else {
         setScanResult(data);
         if (data?.valid) {

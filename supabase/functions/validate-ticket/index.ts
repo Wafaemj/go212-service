@@ -60,19 +60,44 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const ticketCode = (body.ticket_code || "").trim().toLowerCase();
 
-    if (!ticketCode || !/^[a-f0-9]{32}$/.test(ticketCode)) {
+    if (!ticketCode || !/^[a-f0-9]+$/.test(ticketCode) || ticketCode.length < 8) {
       return new Response(JSON.stringify({ error: "Code de ticket invalide" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Look up the ticket
-    const { data: ticket, error: ticketError } = await serviceClient
-      .from("tickets")
-      .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
-      .eq("ticket_code", ticketCode)
-      .single();
+    // Look up the ticket (exact match first, then prefix match for partial codes)
+    let ticket;
+    let ticketError;
+
+    if (ticketCode.length === 32) {
+      const result = await serviceClient
+        .from("tickets")
+        .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
+        .eq("ticket_code", ticketCode)
+        .single();
+      ticket = result.data;
+      ticketError = result.error;
+    } else {
+      // Prefix match for partial codes (e.g. from manual entry)
+      const result = await serviceClient
+        .from("tickets")
+        .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
+        .like("ticket_code", `${ticketCode}%`)
+        .limit(2);
+      
+      if (result.data && result.data.length === 1) {
+        ticket = result.data[0];
+      } else if (result.data && result.data.length > 1) {
+        return new Response(JSON.stringify({ error: "Code trop court — plusieurs tickets correspondent. Veuillez scanner le QR code complet.", valid: false }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      } else {
+        ticketError = result.error || { message: "not found" };
+      }
+    }
 
     if (ticketError || !ticket) {
       return new Response(JSON.stringify({ error: "Ticket introuvable", valid: false }), {
