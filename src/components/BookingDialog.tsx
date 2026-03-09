@@ -34,6 +34,11 @@ export interface BookingTier {
   buy_link?: string | null;
 }
 
+export interface BookingResult {
+  bookingRef: string;
+  ticketCodes: string[];
+}
+
 type Step = "tier" | "tickets" | "info" | "success";
 
 interface BookingDialogProps {
@@ -44,6 +49,10 @@ interface BookingDialogProps {
   eventCurrency: string;
   available: number;
   tiers?: BookingTier[];
+  bookingResult?: BookingResult | null;
+  eventDate?: string;
+  eventLocation?: string;
+  eventImageUrl?: string | null;
   onConfirm: (data: { name: string; email: string; phone: string; quantity: number; tier_id?: string; tier_name?: string; tier_price?: number }) => Promise<void>;
 }
 
