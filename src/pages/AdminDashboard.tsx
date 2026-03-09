@@ -738,126 +738,242 @@ const AdminDashboard = () => {
           )}
           {/* ══════ TICKET SCANNER ══════ */}
           {view === "scanner" && (
-            <motion.div key="scanner" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
-              <Card className="border-border/50 shadow-elevated">
-                <CardHeader>
-                  <CardTitle className="font-display flex items-center gap-2">
-                    <QrCode className="h-5 w-5" /> Scanner un billet
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Camera scanner */}
-                  <div className="flex gap-2 mb-2">
-                    <Button
-                      variant={cameraActive ? "destructive" : "outline"}
-                      onClick={cameraActive ? stopCamera : startCamera}
-                      className="gap-2"
-                    >
-                      {cameraActive ? <><CameraOff className="h-4 w-4" /> Arrêter la caméra</> : <><Camera className="h-4 w-4" /> Scanner avec caméra</>}
-                    </Button>
-                  </div>
-
-                  {cameraActive && (
-                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
-                      <div className="relative rounded-xl overflow-hidden bg-black max-w-md mx-auto">
-                        <div id="qr-reader" className="w-full" />
-                        <p className="text-center text-xs text-muted-foreground py-2 bg-background">Pointez la caméra vers le QR code du billet</p>
+            <motion.div key="scanner" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-5">
+              
+              {/* Main Scanner Card */}
+              <div className="relative overflow-hidden rounded-3xl border border-border/50 bg-card shadow-lg">
+                {/* Decorative gradient header */}
+                <div className="relative h-28 bg-gradient-to-br from-primary/20 via-primary/10 to-transparent overflow-hidden">
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,hsl(var(--primary)/0.15),transparent_70%)]" />
+                  <motion.div
+                    className="absolute -top-8 -right-8 w-32 h-32 rounded-full border border-primary/20"
+                    animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
+                    transition={{ duration: 3, repeat: Infinity }}
+                  />
+                  <motion.div
+                    className="absolute -bottom-4 -right-4 w-20 h-20 rounded-full border border-primary/10"
+                    animate={{ scale: [1, 1.15, 1], opacity: [0.2, 0.4, 0.2] }}
+                    transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
+                  />
+                  <div className="relative z-10 p-6 pb-0">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-2xl bg-primary/15 backdrop-blur-sm">
+                        <QrCode className="h-6 w-6 text-primary" />
                       </div>
-                    </motion.div>
-                  )}
+                      <div>
+                        <h2 className="font-display text-xl font-bold">Scanner un billet</h2>
+                        <p className="text-xs text-muted-foreground">Scannez le QR ou entrez le code manuellement</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-6 space-y-5">
+                  {/* Camera toggle */}
+                  <motion.button
+                    onClick={cameraActive ? stopCamera : startCamera}
+                    className={`w-full flex items-center justify-center gap-3 py-4 rounded-2xl font-medium text-sm transition-all ${
+                      cameraActive
+                        ? "bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/15"
+                        : "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15"
+                    }`}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    {cameraActive ? (
+                      <><CameraOff className="h-5 w-5" /> Arrêter la caméra</>
+                    ) : (
+                      <><Camera className="h-5 w-5" /> Ouvrir la caméra</>
+                    )}
+                  </motion.button>
+
+                  {/* Camera feed */}
+                  <AnimatePresence>
+                    {cameraActive && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                      >
+                        <div className="relative rounded-2xl overflow-hidden bg-black/95 border border-border/30">
+                          <div id="qr-reader" className="w-full" />
+                          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                            <p className="text-center text-xs text-white/80 font-medium">
+                              Pointez vers le QR code du billet
+                            </p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Divider */}
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 h-px bg-border/60" />
+                    <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider">ou saisie manuelle</span>
+                    <div className="flex-1 h-px bg-border/60" />
+                  </div>
 
                   {/* Manual input */}
-                  <div className="flex gap-3">
-                    <Input
-                      value={scanCode}
-                      onChange={(e) => setScanCode(e.target.value)}
-                      placeholder="Ou entrez le code manuellement (32 caractères hex)..."
-                      className="font-mono"
-                      onKeyDown={(e) => e.key === "Enter" && handleScanTicket()}
-                    />
-                    <Button
-                      onClick={handleScanTicket}
-                      disabled={scanning || !scanCode.trim()}
-                      className="gradient-go text-primary-foreground shadow-go px-6"
-                    >
-                      {scanning ? "Vérification..." : <><Search className="h-4 w-4 mr-1" /> Vérifier</>}
-                    </Button>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        value={scanCode}
+                        onChange={(e) => setScanCode(e.target.value)}
+                        placeholder="Code du billet..."
+                        className="pl-10 h-12 rounded-xl font-mono text-sm bg-muted/40 border-border/50 focus:bg-background"
+                        onKeyDown={(e) => e.key === "Enter" && handleScanTicket()}
+                      />
+                    </div>
+                    <motion.div whileTap={{ scale: 0.95 }}>
+                      <Button
+                        onClick={handleScanTicket}
+                        disabled={scanning || !scanCode.trim()}
+                        className="h-12 px-6 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
+                      >
+                        {scanning ? (
+                          <motion.div
+                            className="h-5 w-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full"
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
+                          />
+                        ) : "Vérifier"}
+                      </Button>
+                    </motion.div>
                   </div>
 
-                  {scanResult && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className={`p-5 rounded-xl border-2 ${
-                        scanResult.valid
-                          ? "border-primary/50 bg-primary/5"
-                          : "border-destructive/50 bg-destructive/5"
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        {scanResult.valid ? (
-                          <CheckCircle2 className="h-10 w-10 text-primary flex-shrink-0" />
-                        ) : (
-                          <XCircle className="h-10 w-10 text-destructive flex-shrink-0" />
-                        )}
-                        <div className="space-y-1">
-                          <p className="font-display text-lg font-bold">{scanResult.message}</p>
-                          {scanResult.attendee && (
-                            <p className="text-sm text-muted-foreground">👤 Participant: <span className="font-medium text-foreground">{scanResult.attendee}</span></p>
+                  {/* Scan result */}
+                  <AnimatePresence mode="wait">
+                    {scanResult && (
+                      <motion.div
+                        key={scanResult.valid ? "valid" : "invalid"}
+                        initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                        transition={{ type: "spring", damping: 20, stiffness: 300 }}
+                        className={`rounded-2xl overflow-hidden ${
+                          scanResult.valid
+                            ? "bg-primary/5 border border-primary/30"
+                            : "bg-destructive/5 border border-destructive/30"
+                        }`}
+                      >
+                        {/* Status bar */}
+                        <div className={`px-5 py-3 flex items-center gap-3 ${
+                          scanResult.valid ? "bg-primary/10" : "bg-destructive/10"
+                        }`}>
+                          {scanResult.valid ? (
+                            <motion.div
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ type: "spring", damping: 10, stiffness: 200, delay: 0.1 }}
+                            >
+                              <CheckCircle2 className="h-7 w-7 text-primary" />
+                            </motion.div>
+                          ) : (
+                            <motion.div
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ type: "spring", damping: 10, stiffness: 200, delay: 0.1 }}
+                            >
+                              <XCircle className="h-7 w-7 text-destructive" />
+                            </motion.div>
                           )}
-                          {scanResult.email && (
-                            <p className="text-sm text-muted-foreground">✉️ {scanResult.email}</p>
-                          )}
-                          {scanResult.event_title && (
-                            <p className="text-sm text-muted-foreground">🎫 Événement: <span className="font-medium text-foreground">{scanResult.event_title}</span></p>
-                          )}
-                          {scanResult.venue && (
-                            <p className="text-sm text-muted-foreground">📍 {scanResult.venue}{scanResult.city ? `, ${scanResult.city}` : ""}</p>
-                          )}
-                          {scanResult.already_scanned && scanResult.scanned_at && (
-                            <p className="text-xs text-destructive mt-2 font-medium">
-                              ⚠️ Déjà scanné le {format(new Date(scanResult.scanned_at), "dd/MM/yyyy à HH:mm")}
-                            </p>
-                          )}
+                          <p className="font-display font-bold text-base">{scanResult.message}</p>
                         </div>
-                      </div>
+
+                        {/* Details */}
+                        {(scanResult.attendee || scanResult.event_title || scanResult.already_scanned) && (
+                          <div className="px-5 py-4 space-y-2.5">
+                            {scanResult.attendee && (
+                              <div className="flex items-center gap-2.5 text-sm">
+                                <Users className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                <span className="text-muted-foreground">Participant:</span>
+                                <span className="font-semibold">{scanResult.attendee}</span>
+                              </div>
+                            )}
+                            {scanResult.email && (
+                              <div className="flex items-center gap-2.5 text-sm">
+                                <span className="h-4 w-4 flex items-center justify-center text-muted-foreground flex-shrink-0 text-xs">✉</span>
+                                <span className="text-muted-foreground">{scanResult.email}</span>
+                              </div>
+                            )}
+                            {scanResult.event_title && (
+                              <div className="flex items-center gap-2.5 text-sm">
+                                <Ticket className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                <span className="text-muted-foreground">Événement:</span>
+                                <span className="font-semibold">{scanResult.event_title}</span>
+                              </div>
+                            )}
+                            {scanResult.venue && (
+                              <div className="flex items-center gap-2.5 text-sm">
+                                <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                <span className="text-muted-foreground">{scanResult.venue}{scanResult.city ? `, ${scanResult.city}` : ""}</span>
+                              </div>
+                            )}
+                            {scanResult.already_scanned && scanResult.scanned_at && (
+                              <div className="mt-2 px-3 py-2 rounded-lg bg-destructive/10 text-destructive text-xs font-medium">
+                                ⚠️ Déjà scanné le {format(new Date(scanResult.scanned_at), "dd/MM/yyyy à HH:mm")}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Quick action after successful scan */}
+                  {scanResult?.valid && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.3 }}
+                    >
+                      <Button
+                        onClick={() => { setScanResult(null); setScanCode(""); if (!cameraActive) startCamera(); }}
+                        className="w-full h-12 rounded-xl bg-primary/10 text-primary hover:bg-primary/15 font-medium"
+                        variant="ghost"
+                      >
+                        <QrCode className="h-4 w-4 mr-2" /> Scanner le prochain billet
+                      </Button>
                     </motion.div>
                   )}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* Recent scans */}
-              <Card className="border-border/50">
-                <CardHeader>
-                  <CardTitle className="text-base font-display">Scans récents</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  {recentScans.length === 0 ? (
-                    <div className="p-8 text-center text-muted-foreground text-sm">Aucun ticket scanné.</div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b bg-muted/50">
-                            <th className="text-left p-4 font-medium">Code</th>
-                            <th className="text-left p-4 font-medium">Scanné le</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {recentScans.map((s) => (
-                            <tr key={s.ticket_code} className="border-b hover:bg-accent/30 transition-colors">
-                              <td className="p-4 font-mono text-xs">{s.ticket_code}</td>
-                              <td className="p-4 text-muted-foreground">
-                                {s.scanned_at ? format(new Date(s.scanned_at), "dd/MM/yyyy HH:mm") : "—"}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+              <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+                <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
+                  <h3 className="font-display font-semibold text-sm">Scans récents</h3>
+                  <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{recentScans.length}</span>
+                </div>
+                {recentScans.length === 0 ? (
+                  <div className="p-10 text-center">
+                    <QrCode className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">Aucun ticket scanné</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border/40 max-h-[320px] overflow-y-auto">
+                    {recentScans.map((s, i) => (
+                      <motion.div
+                        key={s.ticket_code}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.03 }}
+                        className="flex items-center justify-between px-5 py-3 hover:bg-accent/30 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />
+                          <span className="font-mono text-xs text-muted-foreground">{s.ticket_code.slice(0, 16)}…</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {s.scanned_at ? format(new Date(s.scanned_at), "dd/MM HH:mm") : "—"}
+                        </span>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
