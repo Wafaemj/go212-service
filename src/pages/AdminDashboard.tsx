@@ -37,6 +37,11 @@ interface Event {
   created_at: string;
 }
 
+interface TicketInfo {
+  ticket_code: string;
+  is_scanned: boolean;
+}
+
 interface Booking {
   id: string;
   event_id: string;
@@ -47,6 +52,7 @@ interface Booking {
   total_price: number;
   status: string;
   created_at: string;
+  tickets?: TicketInfo[];
 }
 
 const emptyForm = {
@@ -195,8 +201,11 @@ const AdminDashboard = () => {
   };
 
   const fetchBookings = async () => {
-    const { data } = await supabase.from("event_bookings").select("*").order("created_at", { ascending: false });
-    if (data) setBookings(data as Booking[]);
+    const { data } = await supabase
+      .from("event_bookings")
+      .select("*, tickets(ticket_code, is_scanned)")
+      .order("created_at", { ascending: false });
+    if (data) setBookings(data as unknown as Booking[]);
   };
 
   const compressImage = (file: File, maxWidth = 1400, maxHeight = 1400, quality = 0.7): Promise<Blob> => {
@@ -574,7 +583,7 @@ const AdminDashboard = () => {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
-                        <thead>
+                         <thead>
                           <tr className="border-b bg-muted/50">
                             <th className="text-left p-4 font-medium">Nom</th>
                             <th className="text-left p-4 font-medium">Email</th>
@@ -582,6 +591,7 @@ const AdminDashboard = () => {
                             <th className="text-left p-4 font-medium">Qté</th>
                             <th className="text-left p-4 font-medium">Total</th>
                             <th className="text-left p-4 font-medium">Status</th>
+                            <th className="text-left p-4 font-medium">Tickets</th>
                             <th className="text-left p-4 font-medium">Date</th>
                           </tr>
                         </thead>
@@ -599,6 +609,26 @@ const AdminDashboard = () => {
                                 }`}>
                                   {b.status}
                                 </span>
+                              </td>
+                              <td className="p-4">
+                                {b.tickets && b.tickets.length > 0 ? (
+                                  <div className="space-y-1">
+                                    {b.tickets.map((t, i) => (
+                                      <div key={i} className="flex items-center gap-1.5">
+                                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${t.is_scanned ? "bg-primary" : "bg-amber-400"}`} />
+                                        <button
+                                          onClick={() => { setScanCode(t.ticket_code); setView("scanner"); }}
+                                          className="font-mono text-[10px] text-muted-foreground hover:text-primary hover:underline truncate max-w-[120px]"
+                                          title={`Cliquer pour valider: ${t.ticket_code}`}
+                                        >
+                                          {t.ticket_code.slice(0, 12)}…
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground">—</span>
+                                )}
                               </td>
                               <td className="p-4 text-muted-foreground">{format(new Date(b.created_at), "dd/MM/yyyy")}</td>
                             </tr>
