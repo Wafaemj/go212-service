@@ -384,11 +384,10 @@ Deno.serve(async (req) => {
           tier_name: tier_name || null, price: total_price / quantity, currency: currency || "DH",
           ticket_codes: ticketCodes, full_name, quantity,
         });
-        // Convert to base64 for Resend
-        const binStr = Array.from(pdfBytes).map(b => String.fromCharCode(b)).join("");
-        const base64 = btoa(binStr);
+        // Convert to base64 for Resend using Deno std
+        const base64 = b64encode(pdfBytes);
         pdfAttachments = [{ filename: `go212-billets-${booking_id.slice(0, 8).toUpperCase()}.pdf`, content: base64 }];
-        console.log(`PDF generated: ${pdfBytes.length} bytes`);
+        console.log(`PDF generated: ${pdfBytes.length} bytes, base64: ${base64.length} chars`);
       } catch (pdfErr) {
         console.error("PDF generation error:", pdfErr);
       }
