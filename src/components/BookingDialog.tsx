@@ -392,8 +392,40 @@ export default function BookingDialog({
               </div>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
-              <Button className="gradient-go text-primary-foreground shadow-go px-8 h-12 rounded-xl font-semibold"
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
+              className="w-full space-y-3">
+              {/* PDF Download Button */}
+              {bookingResult && bookingResult.ticketCodes.length > 0 && (
+                <Button
+                  className="w-full h-12 rounded-xl font-semibold gradient-go text-primary-foreground shadow-go"
+                  disabled={generatingPdf}
+                  onClick={async () => {
+                    setGeneratingPdf(true);
+                    try {
+                      await generateTicketPdf({
+                        bookingRef: bookingResult.bookingRef,
+                        eventTitle,
+                        eventDate: eventDate || "",
+                        eventLocation: eventLocation || "",
+                        eventImageUrl: eventImageUrl || null,
+                        tierName: selectedTier?.name || null,
+                        price: activePrice,
+                        currency: eventCurrency,
+                        ticketCodes: bookingResult.ticketCodes,
+                        buyerName: confirmedName,
+                      });
+                    } catch (e) { console.error("PDF generation error:", e); }
+                    setGeneratingPdf(false);
+                  }}
+                >
+                  {generatingPdf ? (
+                    <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Génération…</>
+                  ) : (
+                    <><Download className="h-4 w-4 mr-2" /> Télécharger mes billets (PDF)</>
+                  )}
+                </Button>
+              )}
+              <Button variant="outline" className="w-full h-12 rounded-xl font-semibold"
                 onClick={() => handleClose(false)}>
                 Parfait !
               </Button>
