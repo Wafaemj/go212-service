@@ -37,6 +37,11 @@ interface Event {
   created_at: string;
 }
 
+interface TicketInfo {
+  ticket_code: string;
+  is_scanned: boolean;
+}
+
 interface Booking {
   id: string;
   event_id: string;
@@ -47,6 +52,7 @@ interface Booking {
   total_price: number;
   status: string;
   created_at: string;
+  tickets?: TicketInfo[];
 }
 
 const emptyForm = {
