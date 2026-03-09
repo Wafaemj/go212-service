@@ -4,24 +4,16 @@ import { supabase } from "@/integrations/supabase/client";
 import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import {
   Calendar, MapPin, Clock, Ticket, Share2, ArrowLeft,
-  Facebook, Twitter, Copy, Check, Minus, Plus, Sparkles,
+  Facebook, Twitter, Copy, Check, Sparkles,
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { z } from "zod";
-
-const bookingSchema = z.object({
-  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100, "Nom trop long"),
-  email: z.string().trim().email("Adresse email invalide").max(255, "Email trop long"),
-  phone: z.string().trim().min(6, "Numéro trop court").max(30, "Numéro trop long"),
-});
+import BookingDialog from "@/components/BookingDialog";
 
 interface EventDetail {
   id: string;
@@ -47,11 +39,6 @@ const EventDetailPage = () => {
   const [similarEvents, setSimilarEvents] = useState<EventDetail[]>([]);
   const [loading, setLoading] = useState(true);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [quantity, setQuantity] = useState(1);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -90,39 +77,26 @@ const EventDetailPage = () => {
 
   const available = event ? event.total_tickets - event.sold_tickets : 0;
   const soldOut = available <= 0;
-  const total = event ? event.price * quantity : 0;
 
-  const handleBook = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleBookingConfirm = async (data: { name: string; email: string; phone: string; quantity: number }) => {
     if (!event) return;
+    const { name, email, phone, quantity } = data;
+    const total = event.price * quantity;
 
-    // Client-side validation
-    const validation = bookingSchema.safeParse({ name, email, phone });
-    if (!validation.success) {
-      const firstError = validation.error.errors[0]?.message || "Données invalides";
-      toast({ title: "Erreur de validation", description: firstError, variant: "destructive" });
-      return;
-    }
-
-    setSubmitting(true);
-
-    // Insert booking
     const { data: bookingData, error } = await supabase.from("event_bookings").insert({
       event_id: event.id,
-      full_name: validation.data.name,
-      email: validation.data.email,
-      phone: validation.data.phone,
+      full_name: name,
+      email,
+      phone,
       quantity,
       total_price: total,
     }).select("id").single();
 
     if (error) {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
-      setSubmitting(false);
-      return;
+      throw error;
     }
 
-    // Insert individual tickets (one per quantity)
     const ticketInserts = Array.from({ length: quantity }, () => ({
       booking_id: bookingData.id,
       event_id: event.id,
@@ -133,28 +107,23 @@ const EventDetailPage = () => {
       .insert(ticketInserts)
       .select("ticket_code");
 
-    if (ticketsError) {
-      console.warn("Ticket insert error:", ticketsError);
-    }
+    if (ticketsError) console.warn("Ticket insert error:", ticketsError);
 
     const ticketCodes = ticketsData?.map((t: { ticket_code: string }) => t.ticket_code) || [];
 
-    // Update sold tickets
     await supabase.from("events").update({ sold_tickets: event.sold_tickets + quantity }).eq("id", event.id);
 
-    // Send confirmation email with ticket codes (non-blocking, best-effort)
-    let emailSent = false;
     try {
       const eventDate = format(new Date(event.starts_at), "EEEE d MMMM yyyy 'à' HH:mm", { locale: fr });
       const eventLocation = event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "");
 
-      const { data: emailResult } = await supabase.functions.invoke("send-booking-confirmation", {
+      await supabase.functions.invoke("send-booking-confirmation", {
         body: {
           booking_id: bookingData.id,
           event_title: event.title,
-          full_name: validation.data.name,
-          email: validation.data.email,
-          phone: validation.data.phone,
+          full_name: name,
+          email,
+          phone,
           quantity,
           total_price: total,
           currency: event.currency,
@@ -163,20 +132,11 @@ const EventDetailPage = () => {
           ticket_codes: ticketCodes,
         },
       });
-      emailSent = emailResult?.success === true;
     } catch (emailErr) {
       console.warn("Email sending failed:", emailErr);
     }
 
-    toast({
-      title: "Réservation confirmée ! 🎉",
-      description: emailSent
-        ? `${quantity} billet(s) réservé(s) pour ${event.title}. Un email de confirmation a été envoyé.`
-        : `${quantity} billet(s) réservé(s) pour ${event.title}. Vos billets sont disponibles dans votre réservation.`,
-    });
-    setBookingOpen(false);
     setEvent(prev => prev ? { ...prev, sold_tickets: prev.sold_tickets + quantity } : null);
-    setSubmitting(false);
   };
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
@@ -322,62 +282,25 @@ const EventDetailPage = () => {
                       {event.price === 0 ? "Gratuit" : `${event.price} ${event.currency}`}
                     </p>
                   </div>
-                  {!bookingOpen && (
-                    <Button
-                      disabled={soldOut}
-                      className="gradient-go text-primary-foreground shadow-go px-6 h-12 text-base font-semibold"
-                      onClick={() => setBookingOpen(true)}
-                    >
-                      {soldOut ? "Complet" : "Réserver"}
-                    </Button>
-                  )}
+                  <Button
+                    disabled={soldOut}
+                    className="gradient-go text-primary-foreground shadow-go px-6 h-12 text-base font-semibold"
+                    onClick={() => setBookingOpen(true)}
+                  >
+                    {soldOut ? "Complet" : "Réserver"}
+                  </Button>
                 </div>
-
-                {bookingOpen && (
-                  <CardContent className="p-5 border-t border-border/50">
-                    <form onSubmit={handleBook} className="space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Nom complet</Label>
-                          <Input value={name} onChange={e => setName(e.target.value)} required placeholder="Votre nom" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Téléphone</Label>
-                          <Input type="tel" value={phone} onChange={e => setPhone(e.target.value)} required placeholder="+212..." />
-                        </div>
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Email</Label>
-                        <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="email@exemple.com" />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Quantité</Label>
-                        <div className="flex items-center gap-3">
-                          <Button type="button" variant="outline" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => Math.max(1, q - 1))}>
-                            <Minus className="h-3.5 w-3.5" />
-                          </Button>
-                          <span className="font-display text-lg font-bold w-6 text-center">{quantity}</span>
-                          <Button type="button" variant="outline" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => Math.min(available, q + 1))}>
-                            <Plus className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between pt-3 border-t border-border/50">
-                        <span className="text-sm text-muted-foreground">Total</span>
-                        <span className="font-display text-2xl font-bold text-primary">
-                          {event.price === 0 ? "Gratuit" : `${total} ${event.currency}`}
-                        </span>
-                      </div>
-                      <div className="flex gap-3">
-                        <Button type="button" variant="ghost" className="flex-1" onClick={() => setBookingOpen(false)}>Annuler</Button>
-                        <Button type="submit" disabled={submitting} className="flex-1 gradient-go text-primary-foreground shadow-go">
-                          {submitting ? "Réservation..." : "Confirmer"}
-                        </Button>
-                      </div>
-                    </form>
-                  </CardContent>
-                )}
               </Card>
+
+              <BookingDialog
+                open={bookingOpen}
+                onOpenChange={setBookingOpen}
+                eventTitle={event.title}
+                eventPrice={event.price}
+                eventCurrency={event.currency}
+                available={available}
+                onConfirm={handleBookingConfirm}
+              />
 
               {/* Description */}
               {event.description && (
