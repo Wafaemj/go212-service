@@ -596,17 +596,43 @@ const AdminDashboard = () => {
                       <Input value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} placeholder="musique, sport, culture..." />
                     </div>
                     <div className="space-y-2">
-                      <Label>Début *</Label>
-                      <Input type="datetime-local" value={form.starts_at} onChange={e => setForm(f => ({ ...f, starts_at: e.target.value }))} />
+                      <Label>Date de début *</Label>
+                      <Input type="date" value={form.starts_at?.split("T")[0] || ""} onChange={e => setForm(f => ({ ...f, starts_at: e.target.value + (f.starts_at?.includes("T") ? "T" + f.starts_at.split("T")[1] : "") }))} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Fin</Label>
-                      <Input type="datetime-local" value={form.ends_at} onChange={e => setForm(f => ({ ...f, ends_at: e.target.value }))} />
+                      <Label>Heure de début (optionnel)</Label>
+                      <Input type="time" value={form.starts_at?.includes("T") ? form.starts_at.split("T")[1] : ""} onChange={e => setForm(f => ({ ...f, starts_at: (f.starts_at?.split("T")[0] || "") + (e.target.value ? "T" + e.target.value : "") }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Date de fin (optionnel)</Label>
+                      <div className="flex gap-2">
+                        <Input type="date" value={form.ends_at?.split("T")[0] || ""} onChange={e => setForm(f => ({ ...f, ends_at: e.target.value + (f.ends_at?.includes("T") ? "T" + f.ends_at.split("T")[1] : "") }))} className="flex-1" />
+                        {form.ends_at && (
+                          <Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-muted-foreground hover:text-destructive" onClick={() => setForm(f => ({ ...f, ends_at: "" }))}>
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Heure de fin (optionnel)</Label>
+                      <Input type="time" value={form.ends_at?.includes("T") ? form.ends_at.split("T")[1] : ""} disabled={!form.ends_at} onChange={e => setForm(f => ({ ...f, ends_at: (f.ends_at?.split("T")[0] || "") + (e.target.value ? "T" + e.target.value : "") }))} />
                     </div>
                     {tiers.length === 0 && (
                       <div className="space-y-2">
                         <Label>Prix (DH)</Label>
                         <Input type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />
+                      </div>
+                    )}
+                    {tiers.length > 0 && (
+                      <div className="space-y-2">
+                        <Label>Prix (DH)</Label>
+                        <Input
+                          disabled
+                          value={`${Math.min(...tiers.map(t => t.price))} — ${Math.max(...tiers.map(t => t.price))} DH`}
+                          className="bg-muted text-muted-foreground cursor-not-allowed"
+                        />
+                        <p className="text-[11px] text-muted-foreground">Géré par les niveaux de billets</p>
                       </div>
                     )}
                     {tiers.length === 0 && (
