@@ -189,7 +189,7 @@ const EventDetailPage = () => {
           <h2 className="font-display text-2xl font-bold">Événement introuvable</h2>
           <Link to="/goevent"><Button variant="outline"><ArrowLeft className="h-4 w-4 mr-2" /> Retour</Button></Link>
         </div>
-      </Layout>
+      </>
     );
   }
 
