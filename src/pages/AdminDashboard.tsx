@@ -962,6 +962,90 @@ const AdminDashboard = () => {
             </motion.div>
           )}
 
+          {/* ═══════════════════ CATEGORIES ═══════════════════ */}
+          {view === "categories" && (
+            <motion.div key="categories" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-5">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="font-display text-lg sm:text-xl font-bold">Catégories</h2>
+                <span className="text-xs text-muted-foreground bg-accent px-2.5 py-1 rounded-full font-medium">{categories.length} total</span>
+              </div>
+
+              {/* Add new category */}
+              <div className="rounded-2xl border border-border/50 bg-card p-5 space-y-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Tag className="h-4 w-4 text-primary" />
+                  <h3 className="text-sm font-semibold">Ajouter une catégorie</h3>
+                </div>
+                <div className="flex gap-3">
+                  <Input
+                    placeholder="Nom de la catégorie..."
+                    value={newCategoryName}
+                    onChange={e => setNewCategoryName(e.target.value)}
+                    onKeyDown={e => e.key === "Enter" && addCategory()}
+                    className="h-11 rounded-xl flex-1"
+                  />
+                  <select
+                    value={newCategoryIcon}
+                    onChange={e => setNewCategoryIcon(e.target.value)}
+                    className="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="tag">🏷️ Tag</option>
+                    <option value="music">🎵 Musique</option>
+                    <option value="party-popper">🎉 Fête</option>
+                    <option value="mic-2">🎤 Micro</option>
+                    <option value="trophy">🏆 Sport</option>
+                    <option value="graduation-cap">🎓 Formation</option>
+                  </select>
+                  <Button
+                    onClick={addCategory}
+                    disabled={savingCategory || !newCategoryName.trim()}
+                    className="h-11 rounded-xl px-5 gap-2"
+                  >
+                    <Plus className="h-4 w-4" /> Ajouter
+                  </Button>
+                </div>
+              </div>
+
+              {/* Category list */}
+              <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+                {categories.length === 0 ? (
+                  <div className="p-10 text-center">
+                    <Tag className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">Aucune catégorie</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border/30">
+                    {categories.map((cat, i) => (
+                      <motion.div
+                        key={cat.id}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.03 }}
+                        className="flex items-center justify-between px-5 py-3.5 hover:bg-accent/20 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                            <Tag className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm">{cat.name}</p>
+                            <p className="text-[11px] text-muted-foreground">Icône: {cat.icon}</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => deleteCategory(cat.id)}
+                          className="p-2 rounded-xl hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+
           {/* ═══════════════════ SCANNER ═══════════════════ */}
           {view === "scanner" && (
             <motion.div key="scanner" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-5">
