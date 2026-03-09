@@ -257,6 +257,7 @@ Deno.serve(async (req) => {
     const emailParams = {
       full_name, event_title, event_date: event_date || "", event_location: event_location || "",
       quantity, total_price, currency: currency || "DH", booking_id, ticket_codes: ticketCodes,
+      tier_name: tier_name || undefined,
     };
 
     const customerEmailResult = await sendEmail(
