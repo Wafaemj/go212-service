@@ -71,9 +71,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (!newSession?.user) {
         setIsAdmin(false);
+        setIsStaff(false);
       } else {
-        // Defer admin check completely outside the callback
-        checkAdminDeferred(newSession.user.id);
+        checkRolesDeferred(newSession.user.id);
       }
 
       // If init already ran, make sure loading is false
