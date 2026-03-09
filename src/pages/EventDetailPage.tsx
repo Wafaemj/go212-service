@@ -174,7 +174,7 @@ const EventDetailPage = () => {
 
   if (loading) {
     return (
-      <Layout>
+      <>
         <div className="min-h-screen flex items-center justify-center pt-24">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
         </div>
