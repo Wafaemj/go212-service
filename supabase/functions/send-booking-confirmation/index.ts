@@ -59,7 +59,7 @@ function customerEmailHtml(p: {
 <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%">
 
 <!-- Header -->
-<tr><td style="background:linear-gradient(135deg,#f97316,#ea580c);padding:40px 40px 30px;border-radius:16px 16px 0 0;text-align:center">
+<tr><td style="background:linear-gradient(135deg,#22c55e,#16a34a);padding:40px 40px 30px;border-radius:16px 16px 0 0;text-align:center">
   <h1 style="margin:0 0 4px;font-size:28px;font-weight:800;color:#ffffff;letter-spacing:-0.5px">Go<span style="opacity:0.9">212</span></h1>
   <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:2px">Événements</p>
 </td></tr>
