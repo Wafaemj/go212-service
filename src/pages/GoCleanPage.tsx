@@ -126,7 +126,7 @@ const GoCleanPage = () => {
   const stepLabels = ["Type", "Adresse", "Date", "Options", "Infos"];
 
   return (
-    <Layout>
+    <>
       <SEO 
         title="GoClean - Nettoyage Professionnel & Ménage à Domicile Casablanca"
         description="Faites briller votre intérieur avec GoClean. Service de nettoyage professionnel pour particuliers et conciergeries Airbnb. Réservez vite !"
