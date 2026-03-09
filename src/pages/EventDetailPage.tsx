@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import BookingDialog, { BookingTier } from "@/components/BookingDialog";
+import BookingDialog, { BookingTier, BookingResult } from "@/components/BookingDialog";
 
 interface EventDetail {
   id: string;
