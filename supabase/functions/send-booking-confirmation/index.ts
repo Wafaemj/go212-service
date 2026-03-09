@@ -237,6 +237,7 @@ Deno.serve(async (req) => {
     const ticketInserts = Array.from({ length: quantity as number }, () => ({
       booking_id,
       event_id,
+      ...(tier_id ? { tier_id } : {}),
     }));
 
     const { data: ticketsData, error: ticketsError } = await supabase
