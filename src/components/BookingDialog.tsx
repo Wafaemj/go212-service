@@ -4,11 +4,15 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Drawer,
   DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
 } from "@/components/ui/drawer";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -407,6 +411,10 @@ export default function BookingDialog({
     return (
       <Drawer open={open} onOpenChange={handleClose}>
         <DrawerContent className="border-border/50 bg-background max-h-[90dvh]">
+          <VisuallyHidden.Root>
+            <DrawerTitle>Réservation - {eventTitle}</DrawerTitle>
+            <DrawerDescription>Réservez vos billets pour {eventTitle}</DrawerDescription>
+          </VisuallyHidden.Root>
           <div className="overflow-y-auto">
             {headerContent}
             {bodyContent}
@@ -419,6 +427,10 @@ export default function BookingDialog({
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden border-border/50 bg-background gap-0">
+        <VisuallyHidden.Root>
+          <DialogTitle>Réservation - {eventTitle}</DialogTitle>
+          <DialogDescription>Réservez vos billets pour {eventTitle}</DialogDescription>
+        </VisuallyHidden.Root>
         {headerContent}
         {bodyContent}
       </DialogContent>

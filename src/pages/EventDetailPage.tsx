@@ -83,14 +83,18 @@ const EventDetailPage = () => {
     const { name, email, phone, quantity } = data;
     const total = event.price * quantity;
 
-    const { data: bookingData, error } = await supabase.from("event_bookings").insert({
+    // Generate UUID client-side to avoid needing SELECT permission after INSERT
+    const bookingId = crypto.randomUUID();
+    
+    const { error } = await supabase.from("event_bookings").insert({
+      id: bookingId,
       event_id: event.id,
       full_name: name,
       email,
       phone,
       quantity,
       total_price: total,
-    }).select("id").single();
+    });
 
     if (error) {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
@@ -98,7 +102,7 @@ const EventDetailPage = () => {
     }
 
     const ticketInserts = Array.from({ length: quantity }, () => ({
-      booking_id: bookingData.id,
+      booking_id: bookingId,
       event_id: event.id,
     }));
 
@@ -119,7 +123,7 @@ const EventDetailPage = () => {
 
       await supabase.functions.invoke("send-booking-confirmation", {
         body: {
-          booking_id: bookingData.id,
+          booking_id: bookingId,
           event_title: event.title,
           full_name: name,
           email,
