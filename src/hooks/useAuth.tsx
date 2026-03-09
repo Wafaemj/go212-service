@@ -16,14 +16,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-async function resolveAdminStatus(userId: string): Promise<boolean> {
+async function resolveRoleStatus(userId: string, role: "admin" | "staff"): Promise<boolean> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), AUTH_TIMEOUT);
 
     const { data, error } = await supabase.rpc("has_role", {
       _user_id: userId,
-      _role: "admin",
+      _role: role,
     });
 
     clearTimeout(timer);
