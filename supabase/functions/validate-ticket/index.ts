@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const ticketCode = (body.ticket_code || "").trim().toLowerCase();
 
-    if (!ticketCode || !/^[a-f0-9]{32}$/.test(ticketCode)) {
+    if (!ticketCode || !/^[a-f0-9]+$/.test(ticketCode) || ticketCode.length < 8) {
       return new Response(JSON.stringify({ error: "Code de ticket invalide" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
