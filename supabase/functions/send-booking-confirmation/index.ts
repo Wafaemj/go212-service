@@ -211,7 +211,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { booking_id, event_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location } = body;
+    const { booking_id, event_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location, tier_name, tier_id } = body;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
