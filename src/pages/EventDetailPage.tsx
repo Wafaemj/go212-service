@@ -79,39 +79,26 @@ const EventDetailPage = () => {
 
   const available = event ? event.total_tickets - event.sold_tickets : 0;
   const soldOut = available <= 0;
-  const total = event ? event.price * quantity : 0;
 
-  const handleBook = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleBookingConfirm = async (data: { name: string; email: string; phone: string; quantity: number }) => {
     if (!event) return;
+    const { name, email, phone, quantity } = data;
+    const total = event.price * quantity;
 
-    // Client-side validation
-    const validation = bookingSchema.safeParse({ name, email, phone });
-    if (!validation.success) {
-      const firstError = validation.error.errors[0]?.message || "Données invalides";
-      toast({ title: "Erreur de validation", description: firstError, variant: "destructive" });
-      return;
-    }
-
-    setSubmitting(true);
-
-    // Insert booking
     const { data: bookingData, error } = await supabase.from("event_bookings").insert({
       event_id: event.id,
-      full_name: validation.data.name,
-      email: validation.data.email,
-      phone: validation.data.phone,
+      full_name: name,
+      email,
+      phone,
       quantity,
       total_price: total,
     }).select("id").single();
 
     if (error) {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
-      setSubmitting(false);
-      return;
+      throw error;
     }
 
-    // Insert individual tickets (one per quantity)
     const ticketInserts = Array.from({ length: quantity }, () => ({
       booking_id: bookingData.id,
       event_id: event.id,
@@ -122,28 +109,23 @@ const EventDetailPage = () => {
       .insert(ticketInserts)
       .select("ticket_code");
 
-    if (ticketsError) {
-      console.warn("Ticket insert error:", ticketsError);
-    }
+    if (ticketsError) console.warn("Ticket insert error:", ticketsError);
 
     const ticketCodes = ticketsData?.map((t: { ticket_code: string }) => t.ticket_code) || [];
 
-    // Update sold tickets
     await supabase.from("events").update({ sold_tickets: event.sold_tickets + quantity }).eq("id", event.id);
 
-    // Send confirmation email with ticket codes (non-blocking, best-effort)
-    let emailSent = false;
     try {
       const eventDate = format(new Date(event.starts_at), "EEEE d MMMM yyyy 'à' HH:mm", { locale: fr });
       const eventLocation = event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "");
 
-      const { data: emailResult } = await supabase.functions.invoke("send-booking-confirmation", {
+      await supabase.functions.invoke("send-booking-confirmation", {
         body: {
           booking_id: bookingData.id,
           event_title: event.title,
-          full_name: validation.data.name,
-          email: validation.data.email,
-          phone: validation.data.phone,
+          full_name: name,
+          email,
+          phone,
           quantity,
           total_price: total,
           currency: event.currency,
@@ -152,20 +134,11 @@ const EventDetailPage = () => {
           ticket_codes: ticketCodes,
         },
       });
-      emailSent = emailResult?.success === true;
     } catch (emailErr) {
       console.warn("Email sending failed:", emailErr);
     }
 
-    toast({
-      title: "Réservation confirmée ! 🎉",
-      description: emailSent
-        ? `${quantity} billet(s) réservé(s) pour ${event.title}. Un email de confirmation a été envoyé.`
-        : `${quantity} billet(s) réservé(s) pour ${event.title}. Vos billets sont disponibles dans votre réservation.`,
-    });
-    setBookingOpen(false);
     setEvent(prev => prev ? { ...prev, sold_tickets: prev.sold_tickets + quantity } : null);
-    setSubmitting(false);
   };
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
