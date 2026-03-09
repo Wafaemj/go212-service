@@ -241,6 +241,16 @@ export default function BookingDialog({
                   ? tierSelectedGradients[i % tierSelectedGradients.length]
                   : tierGradients[i % tierGradients.length];
 
+                // If tier has a buy_link, clicking opens external link
+                const handleTierClick = () => {
+                  if (isSoldOut) return;
+                  if (tier.buy_link) {
+                    window.open(tier.buy_link, "_blank", "noopener");
+                    return;
+                  }
+                  setSelectedTier(tier);
+                };
+
                 return (
                   <motion.button
                     key={tier.id}
@@ -249,36 +259,56 @@ export default function BookingDialog({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.08 }}
-                    className={`w-full text-left p-3.5 sm:p-4 rounded-xl border-2 bg-gradient-to-r transition-all duration-200 ${gradient} ${isSoldOut ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-                    onClick={() => !isSoldOut && setSelectedTier(tier)}
+                    className={`w-full text-left rounded-xl border-2 bg-gradient-to-r transition-all duration-200 overflow-hidden ${gradient} ${isSoldOut ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                    onClick={handleTierClick}
                     whileTap={!isSoldOut ? { scale: 0.98 } : undefined}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-lg ${isSelected ? "bg-primary/20" : "bg-background/60"} transition-colors`}>
-                        <Icon className={`h-5 w-5 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
+                    {/* Tier image */}
+                    {tier.image_url && (
+                      <div className="relative h-24 sm:h-28 w-full overflow-hidden">
+                        <img
+                          src={tier.image_url}
+                          alt={tier.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="font-display font-bold text-sm sm:text-base text-foreground">
-                            {tier.name}
-                          </span>
-                          <span className="font-display font-black text-base sm:text-lg text-primary">
-                            {tier.price === 0 ? "Gratuit" : `${tier.price} ${eventCurrency}`}
-                          </span>
+                    )}
+                    <div className="p-3.5 sm:p-4">
+                      <div className="flex items-center gap-3">
+                        <div className={`p-2 rounded-lg ${isSelected ? "bg-primary/20" : "bg-background/60"} transition-colors`}>
+                          <Icon className={`h-5 w-5 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
                         </div>
-                        <div className="flex items-center justify-between mt-0.5">
-                          <span className="text-[11px] text-muted-foreground">
-                            {isSoldOut ? "Complet" : `${tierAvailable} place${tierAvailable > 1 ? "s" : ""}`}
-                          </span>
-                          {isSelected && (
-                            <motion.span
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              className="text-[10px] font-bold text-primary uppercase tracking-wider"
-                            >
-                              ✓ Sélectionné
-                            </motion.span>
-                          )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between">
+                            <span className="font-display font-bold text-sm sm:text-base text-foreground">
+                              {tier.name}
+                            </span>
+                            <span className="font-display font-black text-base sm:text-lg text-primary">
+                              {tier.price === 0 ? "Gratuit" : `${tier.price} ${eventCurrency}`}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between mt-0.5">
+                            <span className="text-[11px] text-muted-foreground">
+                              {isSoldOut ? "Complet" : `${tierAvailable} place${tierAvailable > 1 ? "s" : ""}`}
+                            </span>
+                            {tier.buy_link && !isSoldOut && (
+                              <span className="text-[10px] font-bold text-primary flex items-center gap-0.5">
+                                Acheter ↗
+                              </span>
+                            )}
+                            {isSelected && !tier.buy_link && (
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                className="text-[10px] font-bold text-primary uppercase tracking-wider"
+                              >
+                                ✓ Sélectionné
+                              </motion.span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
