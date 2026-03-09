@@ -294,12 +294,31 @@ const AdminDashboard = () => {
       toast({ title: "Champs requis", description: "Titre et date de début sont obligatoires.", variant: "destructive" });
       return;
     }
+
+    const cleanedTiers = tiers.map((t, i) => ({
+      ...t,
+      name: t.name.trim(),
+      price: Number(t.price) || 0,
+      quantity: Number(t.quantity) || 0,
+      sort_order: i,
+    }));
+
+    if (cleanedTiers.some(t => !t.name)) {
+      toast({ title: "Niveau invalide", description: "Chaque niveau doit avoir un nom.", variant: "destructive" });
+      return;
+    }
+
+    if (cleanedTiers.some(t => t.quantity < 1 || t.price < 0)) {
+      toast({ title: "Niveau invalide", description: "Prix >= 0 et quantité >= 1 pour chaque niveau.", variant: "destructive" });
+      return;
+    }
+
     setSaving(true);
     let image_url: string | null = null;
     if (imageFile) image_url = await uploadImage(imageFile);
 
-    const totalFromTiers = tiers.length > 0 ? tiers.reduce((s, t) => s + t.quantity, 0) : form.total_tickets;
-    const priceFromTiers = tiers.length > 0 ? Math.min(...tiers.map(t => t.price)) : form.price;
+    const totalFromTiers = cleanedTiers.length > 0 ? cleanedTiers.reduce((s, t) => s + t.quantity, 0) : form.total_tickets;
+    const priceFromTiers = cleanedTiers.length > 0 ? Math.min(...cleanedTiers.map(t => t.price)) : form.price;
 
     const payload = {
       title: form.title, description: form.description || null, short_description: form.short_description || null,
@@ -325,13 +344,82 @@ const AdminDashboard = () => {
     if (error) { setSaving(false); toast({ title: "Erreur", description: error.message, variant: "destructive" }); return; }
 
     if (eventId) {
-      await supabase.from("event_ticket_tiers").delete().eq("event_id", eventId);
-      if (tiers.length > 0) {
-        const tierPayloads = tiers.map((t, i) => ({
-          event_id: eventId!, name: t.name, price: t.price, quantity: t.quantity, sort_order: i,
-          sold_count: t.id ? (t as any).sold_count || 0 : 0, image_url: t.image_url || null, buy_link: t.buy_link || null,
-        }));
-        await supabase.from("event_ticket_tiers").insert(tierPayloads);
+      const { data: existingTiers, error: existingTiersError } = await supabase
+        .from("event_ticket_tiers")
+        .select("id, sold_count")
+        .eq("event_id", eventId);
+
+      if (existingTiersError) {
+        setSaving(false);
+        toast({ title: "Erreur", description: existingTiersError.message, variant: "destructive" });
+        return;
+      }
+
+      const existingTierMap = new Map((existingTiers || []).map(t => [t.id, t.sold_count]));
+      const existingIds = new Set((existingTiers || []).map(t => t.id));
+      const keptIds = new Set(cleanedTiers.map(t => t.id).filter((id): id is string => Boolean(id)));
+      const removedTierIds = [...existingIds].filter(id => !keptIds.has(id));
+
+      const upsertPayloads = cleanedTiers.map((t, i) => ({
+        id: t.id ?? crypto.randomUUID(),
+        event_id: eventId!,
+        name: t.name,
+        price: t.price,
+        quantity: t.quantity,
+        sort_order: i,
+        sold_count: t.id ? (existingTierMap.get(t.id) ?? 0) : 0,
+        image_url: t.image_url || null,
+        buy_link: t.buy_link || null,
+      }));
+
+      if (upsertPayloads.length > 0) {
+        const { error: upsertError } = await supabase
+          .from("event_ticket_tiers")
+          .upsert(upsertPayloads, { onConflict: "id" });
+
+        if (upsertError) {
+          setSaving(false);
+          toast({ title: "Erreur", description: upsertError.message, variant: "destructive" });
+          return;
+        }
+      }
+
+      if (removedTierIds.length > 0) {
+        const { error: bookingsUnlinkError } = await supabase
+          .from("event_bookings")
+          .update({ tier_id: null })
+          .eq("event_id", eventId)
+          .in("tier_id", removedTierIds);
+
+        if (bookingsUnlinkError) {
+          setSaving(false);
+          toast({ title: "Erreur", description: bookingsUnlinkError.message, variant: "destructive" });
+          return;
+        }
+
+        const { error: ticketsUnlinkError } = await supabase
+          .from("tickets")
+          .update({ tier_id: null })
+          .eq("event_id", eventId)
+          .in("tier_id", removedTierIds);
+
+        if (ticketsUnlinkError) {
+          setSaving(false);
+          toast({ title: "Erreur", description: ticketsUnlinkError.message, variant: "destructive" });
+          return;
+        }
+
+        const { error: deleteTierError } = await supabase
+          .from("event_ticket_tiers")
+          .delete()
+          .eq("event_id", eventId)
+          .in("id", removedTierIds);
+
+        if (deleteTierError) {
+          setSaving(false);
+          toast({ title: "Erreur", description: deleteTierError.message, variant: "destructive" });
+          return;
+        }
       }
     }
 
