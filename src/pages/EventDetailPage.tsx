@@ -284,62 +284,25 @@ const EventDetailPage = () => {
                       {event.price === 0 ? "Gratuit" : `${event.price} ${event.currency}`}
                     </p>
                   </div>
-                  {!bookingOpen && (
-                    <Button
-                      disabled={soldOut}
-                      className="gradient-go text-primary-foreground shadow-go px-6 h-12 text-base font-semibold"
-                      onClick={() => setBookingOpen(true)}
-                    >
-                      {soldOut ? "Complet" : "Réserver"}
-                    </Button>
-                  )}
+                  <Button
+                    disabled={soldOut}
+                    className="gradient-go text-primary-foreground shadow-go px-6 h-12 text-base font-semibold"
+                    onClick={() => setBookingOpen(true)}
+                  >
+                    {soldOut ? "Complet" : "Réserver"}
+                  </Button>
                 </div>
-
-                {bookingOpen && (
-                  <CardContent className="p-5 border-t border-border/50">
-                    <form onSubmit={handleBook} className="space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Nom complet</Label>
-                          <Input value={name} onChange={e => setName(e.target.value)} required placeholder="Votre nom" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Téléphone</Label>
-                          <Input type="tel" value={phone} onChange={e => setPhone(e.target.value)} required placeholder="+212..." />
-                        </div>
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Email</Label>
-                        <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="email@exemple.com" />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Quantité</Label>
-                        <div className="flex items-center gap-3">
-                          <Button type="button" variant="outline" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => Math.max(1, q - 1))}>
-                            <Minus className="h-3.5 w-3.5" />
-                          </Button>
-                          <span className="font-display text-lg font-bold w-6 text-center">{quantity}</span>
-                          <Button type="button" variant="outline" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => Math.min(available, q + 1))}>
-                            <Plus className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between pt-3 border-t border-border/50">
-                        <span className="text-sm text-muted-foreground">Total</span>
-                        <span className="font-display text-2xl font-bold text-primary">
-                          {event.price === 0 ? "Gratuit" : `${total} ${event.currency}`}
-                        </span>
-                      </div>
-                      <div className="flex gap-3">
-                        <Button type="button" variant="ghost" className="flex-1" onClick={() => setBookingOpen(false)}>Annuler</Button>
-                        <Button type="submit" disabled={submitting} className="flex-1 gradient-go text-primary-foreground shadow-go">
-                          {submitting ? "Réservation..." : "Confirmer"}
-                        </Button>
-                      </div>
-                    </form>
-                  </CardContent>
-                )}
               </Card>
+
+              <BookingDialog
+                open={bookingOpen}
+                onOpenChange={setBookingOpen}
+                eventTitle={event.title}
+                eventPrice={event.price}
+                eventCurrency={event.currency}
+                available={available}
+                onConfirm={handleBookingConfirm}
+              />
 
               {/* Description */}
               {event.description && (
