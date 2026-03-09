@@ -100,7 +100,7 @@ const GoEventPage = () => {
   };
 
   return (
-    <Layout>
+    <>
       <SEO
         title="GoEvent - Découvrez les événements au Maroc | Go 212"
         description="Trouvez et réservez les meilleurs événements au Maroc. Concerts, festivals, conférences et plus encore avec Go 212."
@@ -145,7 +145,7 @@ const GoEventPage = () => {
       </section>
 
       {/* ─── Search + City Filters ─── */}
-      <section className="py-5 sticky top-[64px] z-30 bg-background/90 backdrop-blur-xl border-b border-border/30">
+      <section className="py-5 sticky top-0 z-30 bg-background/90 backdrop-blur-xl border-b border-border/30">
         <div className="container mx-auto px-4 space-y-4">
           {/* Search bar */}
           <div className="relative max-w-xl">
@@ -253,7 +253,7 @@ const GoEventPage = () => {
           )}
         </div>
       </section>
-    </Layout>
+    </>
   );
 };
 
