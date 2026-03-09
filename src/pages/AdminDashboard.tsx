@@ -72,13 +72,14 @@ const emptyForm = {
   is_published: false,
 };
 
-type ViewType = "list" | "form" | "bookings" | "scanner";
+type ViewType = "list" | "form" | "bookings" | "scanner" | "categories";
 
 const viewLabels: Record<ViewType, string> = {
   list: "Événements",
   form: "Formulaire",
   bookings: "Réservations",
   scanner: "Scanner",
+  categories: "Catégories",
 };
 
 const AdminDashboard = () => {
