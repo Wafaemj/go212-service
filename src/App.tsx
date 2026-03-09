@@ -41,9 +41,9 @@ const App = () => (
               <Route path="/goprint" element={<GoPrintPage />} />
               <Route path="/goevent" element={<GoEventPage />} />
               <Route path="/goevent/:id" element={<EventDetailPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/staff" element={<StaffScannerPage />} />
+              <Route path="/go212-auth-x9k4m" element={<LoginPage />} />
+              <Route path="/go212-panel-r7w2q" element={<AdminDashboard />} />
+              <Route path="/go212-scan-v3h8p" element={<StaffScannerPage />} />
               <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
               <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialitePage />} />
               <Route path="*" element={<NotFound />} />

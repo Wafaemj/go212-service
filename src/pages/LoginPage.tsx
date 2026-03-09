@@ -19,8 +19,8 @@ const LoginPage = () => {
 
   useEffect(() => {
     if (!loading && user) {
-      if (isAdmin) navigate("/admin", { replace: true });
-      else if (isStaff) navigate("/staff", { replace: true });
+      if (isAdmin) navigate("/go212-panel-r7w2q", { replace: true });
+      else if (isStaff) navigate("/go212-scan-v3h8p", { replace: true });
     }
   }, [loading, user, isAdmin, isStaff, navigate]);
 
@@ -33,8 +33,8 @@ const LoginPage = () => {
       toast({ title: "Erreur", description: result.error.message, variant: "destructive" });
     } else {
       // Navigate immediately based on resolved roles — no race condition
-      if (result.isAdmin) navigate("/admin", { replace: true });
-      else if (result.isStaff) navigate("/staff", { replace: true });
+      if (result.isAdmin) navigate("/go212-panel-r7w2q", { replace: true });
+      else if (result.isStaff) navigate("/go212-scan-v3h8p", { replace: true });
     }
   };
 
