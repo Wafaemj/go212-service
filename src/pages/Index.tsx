@@ -21,7 +21,7 @@ const services = [
   { title: "GoClean", description: "Nettoyage professionnel d'appartements Airbnb.", image: cleanHero, path: "/goclean" },
   { title: "GoFix", description: "Plomberie, électricité & maintenance à domicile.", image: fixHero, path: "/gofix" },
   { title: "GoPrint", description: "Impression & personnalisation professionnelle.", image: printHero, path: "/goprint" },
-  { title: "GoEvent", description: "Découvrez et réservez les meilleurs événements.", image: fixHero, path: "/goevent" },
+  { title: "GoEvent", description: "Découvrez et réservez les meilleurs événements.", image: goEventHero, path: "/goevent" },
 ];
 
 const stats = [
