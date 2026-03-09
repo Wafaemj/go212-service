@@ -86,6 +86,7 @@ const AdminDashboard = () => {
   const html5QrScannerRef = useRef<any>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [tiers, setTiers] = useState<TicketTier[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
