@@ -346,6 +346,8 @@ const AdminDashboard = () => {
           quantity: t.quantity,
           sort_order: i,
           sold_count: t.id ? (t as any).sold_count || 0 : 0,
+          image_url: t.image_url || null,
+          buy_link: t.buy_link || null,
         }));
         await supabase.from("event_ticket_tiers").insert(tierPayloads);
       }
@@ -386,7 +388,7 @@ const AdminDashboard = () => {
       .select("*")
       .eq("event_id", event.id)
       .order("sort_order", { ascending: true });
-    setTiers(tiersData ? tiersData.map(t => ({ id: t.id, name: t.name, price: t.price, quantity: t.quantity, sort_order: t.sort_order, sold_count: (t as any).sold_count || 0 })) : []);
+    setTiers(tiersData ? tiersData.map(t => ({ id: t.id, name: t.name, price: t.price, quantity: t.quantity, sort_order: t.sort_order, sold_count: (t as any).sold_count || 0, image_url: t.image_url || null, buy_link: t.buy_link || null })) : []);
 
     setView("form");
   };
