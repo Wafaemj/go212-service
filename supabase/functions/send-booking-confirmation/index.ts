@@ -111,8 +111,8 @@ type SendEmailResult = {
 };
 
 function getFromAddress(): string {
-  // Le client souhaite utiliser l'email par défaut de Resend temporairement
-  // Attention : Resend limite l'envoi aux adresses email vérifiées du compte (sandbox)
+  const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
+  if (fromEmail) return `GoEvent <${fromEmail}>`;
   return "GoEvent <onboarding@resend.dev>";
 }
 
