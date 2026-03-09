@@ -27,10 +27,14 @@ const LoginPage = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const { error } = await signIn(email, password);
+    const result = await signIn(email, password);
     setSubmitting(false);
-    if (error) {
-      toast({ title: "Erreur", description: error.message, variant: "destructive" });
+    if (result.error) {
+      toast({ title: "Erreur", description: result.error.message, variant: "destructive" });
+    } else {
+      // Navigate immediately based on resolved roles — no race condition
+      if (result.isAdmin) navigate("/admin", { replace: true });
+      else if (result.isStaff) navigate("/staff", { replace: true });
     }
   };
 
