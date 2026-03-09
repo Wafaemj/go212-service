@@ -51,6 +51,8 @@ const GoEventPage = () => {
   const [cityFilter, setCityFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
 
+  const [dbCategories, setDbCategories] = useState<DBCategory[]>([]);
+
   useEffect(() => {
     const fetchEvents = async () => {
       const { data } = await supabase
@@ -61,8 +63,25 @@ const GoEventPage = () => {
       if (data) setEvents(data as Event[]);
       setLoading(false);
     };
+    const fetchCategories = async () => {
+      const { data } = await supabase
+        .from("event_categories")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (data) setDbCategories(data as DBCategory[]);
+    };
     fetchEvents();
+    fetchCategories();
   }, []);
+
+  const categories = [
+    { label: "Tous", value: "", icon: ALargeSmall },
+    ...dbCategories.map((c) => ({
+      label: c.name,
+      value: c.name,
+      icon: ICON_MAP[c.icon] || Tag,
+    })),
+  ];
 
   const cities = [...new Set(events.map((e) => e.city).filter(Boolean))];
   const activeFilters = [cityFilter, categoryFilter, search].filter(Boolean).length;
