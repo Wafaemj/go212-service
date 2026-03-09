@@ -29,7 +29,7 @@ interface Event {
 }
 
 const CATEGORIES = [
-  { label: "Tous", value: "", icon: Sparkles },
+  { label: "Tous", value: "", icon: ALargeSmall },
   { label: "Concert", value: "Concert", icon: Music },
   { label: "Festival", value: "Festival", icon: PartyPopper },
   { label: "Conférence", value: "Conférence", icon: Mic2 },
