@@ -346,6 +346,8 @@ const AdminDashboard = () => {
           quantity: t.quantity,
           sort_order: i,
           sold_count: t.id ? (t as any).sold_count || 0 : 0,
+          image_url: t.image_url || null,
+          buy_link: t.buy_link || null,
         }));
         await supabase.from("event_ticket_tiers").insert(tierPayloads);
       }
