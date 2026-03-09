@@ -124,20 +124,34 @@ const AdminDashboard = () => {
         body: { ticket_code: cleanCode },
       });
 
+      // supabase.functions.invoke puts non-2xx response body in `data` and sets `error`
+      // But sometimes `error` is a FunctionsHttpError with the response inside
       if (error) {
-        // Edge function returns error body in data even on non-2xx
-        const errorData = data as Record<string, unknown> | null;
-        const msg = (errorData?.error as string) || (errorData?.message as string) || "Erreur de connexion";
+        // Try to extract the JSON error from the response
+        let msg = "Erreur de connexion";
+        if (data && typeof data === "object") {
+          msg = (data as any).error || (data as any).message || msg;
+        } else if (error instanceof Error) {
+          try {
+            const parsed = JSON.parse(error.message);
+            msg = parsed.error || parsed.message || msg;
+          } catch {
+            msg = error.message || msg;
+          }
+        }
         setScanResult({ valid: false, message: msg });
-      } else {
+      } else if (data) {
         setScanResult(data);
         if (data?.valid) {
           setScanCode("");
           fetchRecentScans();
         }
+      } else {
+        setScanResult({ valid: false, message: "Réponse vide du serveur" });
       }
-    } catch {
-      setScanResult({ valid: false, message: "Erreur réseau" });
+    } catch (e) {
+      console.error("Network error:", e);
+      setScanResult({ valid: false, message: "Erreur réseau — vérifiez votre connexion" });
     }
     setScanning(false);
   }, []);

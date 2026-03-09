@@ -101,22 +101,11 @@ const EventDetailPage = () => {
       throw error;
     }
 
-    const ticketInserts = Array.from({ length: quantity }, () => ({
-      booking_id: bookingId,
-      event_id: event.id,
-    }));
-
-    const { data: ticketsData, error: ticketsError } = await supabase
-      .from("tickets")
-      .insert(ticketInserts)
-      .select("ticket_code");
-
-    if (ticketsError) console.warn("Ticket insert error:", ticketsError);
-
-    const ticketCodes = ticketsData?.map((t: { ticket_code: string }) => t.ticket_code) || [];
-
+    // Update sold tickets count
     await supabase.from("events").update({ sold_tickets: event.sold_tickets + quantity }).eq("id", event.id);
 
+    // Ticket creation + email sending is handled server-side by the edge function
+    // This ensures tickets are created with service role (bypasses RLS SELECT restriction)
     try {
       const eventDate = format(new Date(event.starts_at), "EEEE d MMMM yyyy 'à' HH:mm", { locale: fr });
       const eventLocation = event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "");
@@ -124,6 +113,7 @@ const EventDetailPage = () => {
       await supabase.functions.invoke("send-booking-confirmation", {
         body: {
           booking_id: bookingId,
+          event_id: event.id,
           event_title: event.title,
           full_name: name,
           email,
@@ -133,7 +123,6 @@ const EventDetailPage = () => {
           currency: event.currency,
           event_date: eventDate,
           event_location: eventLocation,
-          ticket_codes: ticketCodes,
         },
       });
     } catch (emailErr) {
