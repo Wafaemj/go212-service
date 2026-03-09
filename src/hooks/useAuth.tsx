@@ -10,7 +10,7 @@ interface AuthContextType {
   isAdmin: boolean;
   isStaff: boolean;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: Error | null; isAdmin?: boolean; isStaff?: boolean }>;
   signOut: () => Promise<void>;
 }
 
