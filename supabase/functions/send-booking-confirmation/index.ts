@@ -33,6 +33,7 @@ function customerEmailHtml(p: {
   full_name: string; event_title: string; event_date: string;
   event_location: string; quantity: number; total_price: number;
   currency: string; booking_id: string; ticket_codes: string[];
+  tier_name?: string;
 }): string {
   const ticketRows = (p.ticket_codes || []).map((code, i) => `
     <tr><td style="padding:20px 0;border-bottom:1px solid #e5e7eb">
@@ -82,6 +83,7 @@ function customerEmailHtml(p: {
       <table width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:110px">📅 Date</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_date || "À confirmer")}</td></tr>
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">📍 Lieu</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_location || "À confirmer")}</td></tr>
+        ${p.tier_name ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏅 Niveau</td><td style="padding:6px 0;font-size:13px;color:#ea580c;font-weight:700">${esc(p.tier_name)}</td></tr>` : ""}
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🎫 Billets</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${p.quantity}</td></tr>
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏷️ Réf</td><td style="padding:6px 0;font-family:'Courier New',monospace;font-size:13px;color:#111827;font-weight:600">${p.booking_id.slice(0, 8).toUpperCase()}</td></tr>
       </table>
@@ -209,7 +211,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { booking_id, event_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location } = body;
+    const { booking_id, event_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location, tier_name, tier_id } = body;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -235,6 +237,7 @@ Deno.serve(async (req) => {
     const ticketInserts = Array.from({ length: quantity as number }, () => ({
       booking_id,
       event_id,
+      ...(tier_id ? { tier_id } : {}),
     }));
 
     const { data: ticketsData, error: ticketsError } = await supabase
@@ -254,6 +257,7 @@ Deno.serve(async (req) => {
     const emailParams = {
       full_name, event_title, event_date: event_date || "", event_location: event_location || "",
       quantity, total_price, currency: currency || "DH", booking_id, ticket_codes: ticketCodes,
+      tier_name: tier_name || undefined,
     };
 
     const customerEmailResult = await sendEmail(

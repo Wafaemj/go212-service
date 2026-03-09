@@ -24,6 +24,7 @@ export type Database = {
           phone: string
           quantity: number
           status: string
+          tier_id: string | null
           total_price: number
         }
         Insert: {
@@ -35,6 +36,7 @@ export type Database = {
           phone: string
           quantity?: number
           status?: string
+          tier_id?: string | null
           total_price?: number
         }
         Update: {
@@ -46,11 +48,60 @@ export type Database = {
           phone?: string
           quantity?: number
           status?: string
+          tier_id?: string | null
           total_price?: number
         }
         Relationships: [
           {
             foreignKeyName: "event_bookings_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_bookings_tier_id_fkey"
+            columns: ["tier_id"]
+            isOneToOne: false
+            referencedRelation: "event_ticket_tiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_ticket_tiers: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          name: string
+          price: number
+          quantity: number
+          sold_count: number
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          name: string
+          price?: number
+          quantity?: number
+          sold_count?: number
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          name?: string
+          price?: number
+          quantity?: number
+          sold_count?: number
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_ticket_tiers_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
@@ -200,6 +251,7 @@ export type Database = {
           scanned_at: string | null
           scanned_by: string | null
           ticket_code: string
+          tier_id: string | null
         }
         Insert: {
           booking_id: string
@@ -210,6 +262,7 @@ export type Database = {
           scanned_at?: string | null
           scanned_by?: string | null
           ticket_code?: string
+          tier_id?: string | null
         }
         Update: {
           booking_id?: string
@@ -220,6 +273,7 @@ export type Database = {
           scanned_at?: string | null
           scanned_by?: string | null
           ticket_code?: string
+          tier_id?: string | null
         }
         Relationships: [
           {
@@ -234,6 +288,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_tier_id_fkey"
+            columns: ["tier_id"]
+            isOneToOne: false
+            referencedRelation: "event_ticket_tiers"
             referencedColumns: ["id"]
           },
         ]

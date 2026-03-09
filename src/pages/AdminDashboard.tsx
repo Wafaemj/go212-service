@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import TicketTierManager, { TicketTier } from "@/components/TicketTierManager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,6 +86,7 @@ const AdminDashboard = () => {
   const html5QrScannerRef = useRef<any>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [tiers, setTiers] = useState<TicketTier[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -293,6 +295,10 @@ const AdminDashboard = () => {
       image_url = await uploadImage(imageFile);
     }
 
+    // If tiers exist, compute total_tickets from tiers and use min price
+    const totalFromTiers = tiers.length > 0 ? tiers.reduce((s, t) => s + t.quantity, 0) : form.total_tickets;
+    const priceFromTiers = tiers.length > 0 ? Math.min(...tiers.map(t => t.price)) : form.price;
+
     const payload = {
       title: form.title,
       description: form.description || null,
@@ -300,8 +306,8 @@ const AdminDashboard = () => {
       location: form.location || null,
       city: form.city || null,
       venue: form.venue || null,
-      price: form.price,
-      total_tickets: form.total_tickets,
+      price: priceFromTiers,
+      total_tickets: totalFromTiers,
       starts_at: new Date(form.starts_at).toISOString(),
       ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
       category: form.category || "general",
@@ -311,27 +317,52 @@ const AdminDashboard = () => {
     };
 
     let error;
+    let eventId = editingId;
     if (editingId) {
       ({ error } = await supabase.from("events").update(payload).eq("id", editingId));
     } else {
-      ({ error } = await supabase.from("events").insert(payload));
+      const newId = crypto.randomUUID();
+      eventId = newId;
+      ({ error } = await supabase.from("events").insert({ ...payload, id: newId }));
+    }
+
+    if (error) {
+      setSaving(false);
+      toast({ title: "Erreur", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    // Save tiers: delete existing then re-insert
+    if (eventId) {
+      // Delete old tiers
+      await supabase.from("event_ticket_tiers").delete().eq("event_id", eventId);
+
+      // Insert new tiers
+      if (tiers.length > 0) {
+        const tierPayloads = tiers.map((t, i) => ({
+          event_id: eventId!,
+          name: t.name,
+          price: t.price,
+          quantity: t.quantity,
+          sort_order: i,
+          sold_count: t.id ? (t as any).sold_count || 0 : 0,
+        }));
+        await supabase.from("event_ticket_tiers").insert(tierPayloads);
+      }
     }
 
     setSaving(false);
-    if (error) {
-      toast({ title: "Erreur", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: editingId ? "Événement mis à jour" : "Événement créé" });
-      setForm(emptyForm);
-      setEditingId(null);
-      setImageFile(null);
-      setImagePreview(null);
-      setView("list");
-      fetchEvents();
-    }
+    toast({ title: editingId ? "Événement mis à jour" : "Événement créé" });
+    setForm(emptyForm);
+    setTiers([]);
+    setEditingId(null);
+    setImageFile(null);
+    setImagePreview(null);
+    setView("list");
+    fetchEvents();
   };
 
-  const handleEdit = (event: Event) => {
+  const handleEdit = async (event: Event) => {
     setForm({
       title: event.title,
       description: event.description || "",
@@ -348,6 +379,15 @@ const AdminDashboard = () => {
     });
     setImagePreview(event.image_url);
     setEditingId(event.id);
+
+    // Load existing tiers
+    const { data: tiersData } = await supabase
+      .from("event_ticket_tiers")
+      .select("*")
+      .eq("event_id", event.id)
+      .order("sort_order", { ascending: true });
+    setTiers(tiersData ? tiersData.map(t => ({ id: t.id, name: t.name, price: t.price, quantity: t.quantity, sort_order: t.sort_order, sold_count: (t as any).sold_count || 0 })) : []);
+
     setView("form");
   };
 
@@ -429,7 +469,7 @@ const AdminDashboard = () => {
           <Button
             size="sm"
             className="gradient-go text-primary-foreground shadow-go ml-auto"
-            onClick={() => { setForm(emptyForm); setEditingId(null); setImageFile(null); setImagePreview(null); setView("form"); }}
+            onClick={() => { setForm(emptyForm); setEditingId(null); setImageFile(null); setImagePreview(null); setTiers([]); setView("form"); }}
           >
             <Plus className="h-4 w-4 mr-1" /> Ajouter un événement
           </Button>
@@ -561,15 +601,28 @@ const AdminDashboard = () => {
                       <Label>Fin</Label>
                       <Input type="datetime-local" value={form.ends_at} onChange={e => setForm(f => ({ ...f, ends_at: e.target.value }))} />
                     </div>
-                    <div className="space-y-2">
-                      <Label>Prix (DH)</Label>
-                      <Input type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Nombre de billets</Label>
-                      <Input type="number" min={1} value={form.total_tickets} onChange={e => setForm(f => ({ ...f, total_tickets: Number(e.target.value) }))} />
-                    </div>
+                    {tiers.length === 0 && (
+                      <div className="space-y-2">
+                        <Label>Prix (DH)</Label>
+                        <Input type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />
+                      </div>
+                    )}
+                    {tiers.length === 0 && (
+                      <div className="space-y-2">
+                        <Label>Nombre de billets</Label>
+                        <Input type="number" min={1} value={form.total_tickets} onChange={e => setForm(f => ({ ...f, total_tickets: Number(e.target.value) }))} />
+                      </div>
+                    )}
                   </div>
+
+                  {/* Ticket Tiers */}
+                  <TicketTierManager tiers={tiers} onChange={setTiers} />
+
+                  {tiers.length > 0 && (
+                    <p className="text-xs text-muted-foreground bg-accent/50 p-3 rounded-lg">
+                      💡 Les champs Prix et Nombre de billets sont gérés automatiquement par les niveaux ci-dessus.
+                    </p>
+                  )}
 
                   <div className="flex items-center gap-3 pt-2">
                     <Switch checked={form.is_published} onCheckedChange={(v) => setForm(f => ({ ...f, is_published: v }))} />
