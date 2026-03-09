@@ -50,8 +50,13 @@ Deno.serve(async (req) => {
       _role: "admin",
     });
 
-    if (!isAdmin) {
-      return json({ error: "Accès admin requis", valid: false }, 403);
+    const { data: isStaff } = await serviceClient.rpc("has_role", {
+      _user_id: userId,
+      _role: "staff",
+    });
+
+    if (!isAdmin && !isStaff) {
+      return json({ error: "Accès admin ou staff requis", valid: false }, 403);
     }
 
     // 2. Parse ticket code
