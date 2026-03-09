@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Minus, Plus, Ticket, User, Mail, Phone,
-  PartyPopper, Sparkles, ArrowRight, ArrowLeft, CheckCircle2 } from
+  PartyPopper, ArrowRight, ArrowLeft, CheckCircle2 } from
 "lucide-react";
 import { z } from "zod";
 
@@ -352,7 +352,7 @@ export default function BookingDialog({
                   transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
                   className="absolute -bottom-1 -left-3">
                   
-                    <Sparkles className="h-5 w-5 text-primary/40" />
+                    
                   </motion.div>
                 </div>
 
