@@ -201,8 +201,11 @@ const AdminDashboard = () => {
   };
 
   const fetchBookings = async () => {
-    const { data } = await supabase.from("event_bookings").select("*").order("created_at", { ascending: false });
-    if (data) setBookings(data as Booking[]);
+    const { data } = await supabase
+      .from("event_bookings")
+      .select("*, tickets(ticket_code, is_scanned)")
+      .order("created_at", { ascending: false });
+    if (data) setBookings(data as unknown as Booking[]);
   };
 
   const compressImage = (file: File, maxWidth = 1400, maxHeight = 1400, quality = 0.7): Promise<Blob> => {
