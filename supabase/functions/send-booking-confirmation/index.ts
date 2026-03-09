@@ -59,7 +59,7 @@ function customerEmailHtml(p: {
 <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%">
 
 <!-- Header -->
-<tr><td style="background:linear-gradient(135deg,#f97316,#ea580c);padding:40px 40px 30px;border-radius:16px 16px 0 0;text-align:center">
+<tr><td style="background:linear-gradient(135deg,#22c55e,#16a34a);padding:40px 40px 30px;border-radius:16px 16px 0 0;text-align:center">
   <h1 style="margin:0 0 4px;font-size:28px;font-weight:800;color:#ffffff;letter-spacing:-0.5px">Go<span style="opacity:0.9">212</span></h1>
   <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:2px">Événements</p>
 </td></tr>
@@ -83,17 +83,17 @@ function customerEmailHtml(p: {
       <table width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:110px">📅 Date</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_date || "À confirmer")}</td></tr>
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">📍 Lieu</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_location || "À confirmer")}</td></tr>
-        ${p.tier_name ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏅 Niveau</td><td style="padding:6px 0;font-size:13px;color:#ea580c;font-weight:700">${esc(p.tier_name)}</td></tr>` : ""}
+        ${p.tier_name ? `<tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏅 Niveau</td><td style="padding:6px 0;font-size:13px;color:#16a34a;font-weight:700">${esc(p.tier_name)}</td></tr>` : ""}
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🎫 Billets</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${p.quantity}</td></tr>
         <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏷️ Réf</td><td style="padding:6px 0;font-family:'Courier New',monospace;font-size:13px;color:#111827;font-weight:600">${p.booking_id.slice(0, 8).toUpperCase()}</td></tr>
       </table>
     </td></tr>
   </table>
 
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff7ed;border:1px solid #fed7aa;border-radius:12px;margin-bottom:32px">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0fdf4;border:1px solid #86efac;border-radius:12px;margin-bottom:32px">
     <tr><td align="center" style="padding:20px">
-      <p style="margin:0 0 4px;font-size:11px;color:#9a3412;text-transform:uppercase;letter-spacing:1px;font-weight:600">Montant total</p>
-      <p style="margin:0;font-size:32px;font-weight:800;color:#ea580c">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</p>
+      <p style="margin:0 0 4px;font-size:11px;color:#166534;text-transform:uppercase;letter-spacing:1px;font-weight:600">Montant total</p>
+      <p style="margin:0;font-size:32px;font-weight:800;color:#16a34a">${p.total_price === 0 ? "Gratuit" : `${p.total_price} ${p.currency}`}</p>
     </td></tr>
   </table>
 
@@ -297,6 +297,7 @@ Deno.serve(async (req) => {
         customer_email_sent: customerEmailResult.ok,
         admin_notified: adminSent,
         tickets_created: ticketCodes.length,
+        ticket_codes: ticketCodes,
         email_error: customerEmailResult.ok ? undefined : customerEmailResult.error,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

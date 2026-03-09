@@ -14,8 +14,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Minus, Plus, Ticket, User, Mail, Phone,
   PartyPopper, ArrowRight, ArrowLeft, CheckCircle2,
-  Gem, ExternalLink,
+  Gem, ExternalLink, Download, Loader2,
 } from "lucide-react";
+import { generateTicketPdf, type TicketPdfData } from "@/lib/generate-ticket-pdf";
 import { z } from "zod";
 
 const bookingSchema = z.object({
@@ -34,6 +35,11 @@ export interface BookingTier {
   buy_link?: string | null;
 }
 
+export interface BookingResult {
+  bookingRef: string;
+  ticketCodes: string[];
+}
+
 type Step = "tier" | "tickets" | "info" | "success";
 
 interface BookingDialogProps {
@@ -44,6 +50,10 @@ interface BookingDialogProps {
   eventCurrency: string;
   available: number;
   tiers?: BookingTier[];
+  bookingResult?: BookingResult | null;
+  eventDate?: string;
+  eventLocation?: string;
+  eventImageUrl?: string | null;
   onConfirm: (data: { name: string; email: string; phone: string; quantity: number; tier_id?: string; tier_name?: string; tier_price?: number }) => Promise<void>;
 }
 
@@ -54,7 +64,8 @@ const stepVariants = {
 };
 
 export default function BookingDialog({
-  open, onOpenChange, eventTitle, eventPrice, eventCurrency, available, tiers, onConfirm,
+  open, onOpenChange, eventTitle, eventPrice, eventCurrency, available, tiers,
+  bookingResult, eventDate, eventLocation, eventImageUrl, onConfirm,
 }: BookingDialogProps) {
   const isMobile = useIsMobile();
   const hasTiers = tiers && tiers.length > 0;
@@ -70,7 +81,7 @@ export default function BookingDialog({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [confirmedName, setConfirmedName] = useState("");
-
+  const [generatingPdf, setGeneratingPdf] = useState(false);
   const activePrice = selectedTier ? selectedTier.price : eventPrice;
   const activeAvailable = selectedTier ? (selectedTier.quantity - selectedTier.sold_count) : available;
   const total = activePrice * quantity;
@@ -84,7 +95,7 @@ export default function BookingDialog({
 
   const reset = () => {
     setStep(initialStep); setSelectedTier(null); setQuantity(1);
-    setName(""); setEmail(""); setPhone(""); setError(""); setSubmitting(false); setConfirmedName("");
+    setName(""); setEmail(""); setPhone(""); setError(""); setSubmitting(false); setConfirmedName(""); setGeneratingPdf(false);
   };
 
   const handleClose = (val: boolean) => { if (!val) reset(); onOpenChange(val); };
@@ -381,8 +392,40 @@ export default function BookingDialog({
               </div>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
-              <Button className="gradient-go text-primary-foreground shadow-go px-8 h-12 rounded-xl font-semibold"
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
+              className="w-full space-y-3">
+              {/* PDF Download Button */}
+              {bookingResult && bookingResult.ticketCodes.length > 0 && (
+                <Button
+                  className="w-full h-12 rounded-xl font-semibold gradient-go text-primary-foreground shadow-go"
+                  disabled={generatingPdf}
+                  onClick={async () => {
+                    setGeneratingPdf(true);
+                    try {
+                      await generateTicketPdf({
+                        bookingRef: bookingResult.bookingRef,
+                        eventTitle,
+                        eventDate: eventDate || "",
+                        eventLocation: eventLocation || "",
+                        eventImageUrl: eventImageUrl || null,
+                        tierName: selectedTier?.name || null,
+                        price: activePrice,
+                        currency: eventCurrency,
+                        ticketCodes: bookingResult.ticketCodes,
+                        buyerName: confirmedName,
+                      });
+                    } catch (e) { console.error("PDF generation error:", e); }
+                    setGeneratingPdf(false);
+                  }}
+                >
+                  {generatingPdf ? (
+                    <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Génération…</>
+                  ) : (
+                    <><Download className="h-4 w-4 mr-2" /> Télécharger mes billets (PDF)</>
+                  )}
+                </Button>
+              )}
+              <Button variant="outline" className="w-full h-12 rounded-xl font-semibold"
                 onClick={() => handleClose(false)}>
                 Parfait !
               </Button>
