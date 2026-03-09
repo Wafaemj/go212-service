@@ -67,12 +67,37 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Look up the ticket
-    const { data: ticket, error: ticketError } = await serviceClient
-      .from("tickets")
-      .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
-      .eq("ticket_code", ticketCode)
-      .single();
+    // Look up the ticket (exact match first, then prefix match for partial codes)
+    let ticket;
+    let ticketError;
+
+    if (ticketCode.length === 32) {
+      const result = await serviceClient
+        .from("tickets")
+        .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
+        .eq("ticket_code", ticketCode)
+        .single();
+      ticket = result.data;
+      ticketError = result.error;
+    } else {
+      // Prefix match for partial codes (e.g. from manual entry)
+      const result = await serviceClient
+        .from("tickets")
+        .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
+        .like("ticket_code", `${ticketCode}%`)
+        .limit(2);
+      
+      if (result.data && result.data.length === 1) {
+        ticket = result.data[0];
+      } else if (result.data && result.data.length > 1) {
+        return new Response(JSON.stringify({ error: "Code trop court — plusieurs tickets correspondent. Veuillez scanner le QR code complet.", valid: false }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      } else {
+        ticketError = result.error || { message: "not found" };
+      }
+    }
 
     if (ticketError || !ticket) {
       return new Response(JSON.stringify({ error: "Ticket introuvable", valid: false }), {
