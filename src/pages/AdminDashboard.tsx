@@ -388,6 +388,7 @@ const AdminDashboard = () => {
 
   const navItems: { icon: typeof BarChart3; label: string; value: ViewType }[] = [
     { icon: BarChart3, label: "Événements", value: "list" },
+    { icon: Tag, label: "Catégories", value: "categories" },
     { icon: Ticket, label: "Réservations", value: "bookings" },
     { icon: QrCode, label: "Scanner", value: "scanner" },
   ];
