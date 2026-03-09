@@ -43,6 +43,7 @@ const App = () => (
               <Route path="/goevent/:id" element={<EventDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/staff" element={<StaffScannerPage />} />
               <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
               <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialitePage />} />
               <Route path="*" element={<NotFound />} />
