@@ -15,7 +15,7 @@ import {
   Plus, Trash2, Edit3, LogOut, Calendar, MapPin, Ticket, Eye, EyeOff,
   X, BarChart3, Users, DollarSign, Image as ImageIcon,
   QrCode, CheckCircle2, XCircle, Search, Camera, CameraOff,
-  ChevronLeft, Menu, Home, ArrowRight,
+  ChevronLeft, Menu, Home, ArrowRight, Tag,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -72,13 +72,14 @@ const emptyForm = {
   is_published: false,
 };
 
-type ViewType = "list" | "form" | "bookings" | "scanner";
+type ViewType = "list" | "form" | "bookings" | "scanner" | "categories";
 
 const viewLabels: Record<ViewType, string> = {
   list: "Événements",
   form: "Formulaire",
   bookings: "Réservations",
   scanner: "Scanner",
+  categories: "Catégories",
 };
 
 const AdminDashboard = () => {
@@ -102,6 +103,11 @@ const AdminDashboard = () => {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const [categories, setCategories] = useState<Array<{ id: string; name: string; icon: string; sort_order: number }>>([]);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryIcon, setNewCategoryIcon] = useState("tag");
+  const [savingCategory, setSavingCategory] = useState(false);
+
   // ─── Auth guard ───
   useEffect(() => {
     if (!authLoading && (!user || !isAdmin)) {
@@ -110,8 +116,40 @@ const AdminDashboard = () => {
   }, [user, isAdmin, authLoading, navigate]);
 
   useEffect(() => {
-    if (isAdmin) { fetchEvents(); fetchBookings(); fetchRecentScans(); }
+    if (isAdmin) { fetchEvents(); fetchBookings(); fetchRecentScans(); fetchCategories(); }
   }, [isAdmin]);
+
+  const fetchCategories = async () => {
+    const { data } = await supabase
+      .from("event_categories")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if (data) setCategories(data as any);
+  };
+
+  const addCategory = async () => {
+    const name = newCategoryName.trim();
+    if (!name) return;
+    setSavingCategory(true);
+    const maxOrder = categories.length > 0 ? Math.max(...categories.map(c => c.sort_order)) + 1 : 0;
+    const { error } = await supabase.from("event_categories").insert({ name, icon: newCategoryIcon, sort_order: maxOrder });
+    setSavingCategory(false);
+    if (error) {
+      toast({ title: "Erreur", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Catégorie ajoutée" });
+      setNewCategoryName("");
+      setNewCategoryIcon("tag");
+      fetchCategories();
+    }
+  };
+
+  const deleteCategory = async (id: string) => {
+    if (!confirm("Supprimer cette catégorie ?")) return;
+    const { error } = await supabase.from("event_categories").delete().eq("id", id);
+    if (error) toast({ title: "Erreur", description: error.message, variant: "destructive" });
+    else { toast({ title: "Catégorie supprimée" }); fetchCategories(); }
+  };
 
   // ─── Data fetchers ───
   const fetchEvents = async () => {
@@ -350,6 +388,7 @@ const AdminDashboard = () => {
 
   const navItems: { icon: typeof BarChart3; label: string; value: ViewType }[] = [
     { icon: BarChart3, label: "Événements", value: "list" },
+    { icon: Tag, label: "Catégories", value: "categories" },
     { icon: Ticket, label: "Réservations", value: "bookings" },
     { icon: QrCode, label: "Scanner", value: "scanner" },
   ];
@@ -700,7 +739,16 @@ const AdminDashboard = () => {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold">Catégorie</Label>
-                      <Input value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} placeholder="musique, sport..." className="h-11 rounded-xl" />
+                      <select
+                        value={form.category}
+                        onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                        className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      >
+                        <option value="general">Général</option>
+                        {categories.map(c => (
+                          <option key={c.id} value={c.name}>{c.name}</option>
+                        ))}
+                      </select>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold">Date de début *</Label>
@@ -911,6 +959,90 @@ const AdminDashboard = () => {
                   </div>
                 </>
               )}
+            </motion.div>
+          )}
+
+          {/* ═══════════════════ CATEGORIES ═══════════════════ */}
+          {view === "categories" && (
+            <motion.div key="categories" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-5">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="font-display text-lg sm:text-xl font-bold">Catégories</h2>
+                <span className="text-xs text-muted-foreground bg-accent px-2.5 py-1 rounded-full font-medium">{categories.length} total</span>
+              </div>
+
+              {/* Add new category */}
+              <div className="rounded-2xl border border-border/50 bg-card p-5 space-y-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Tag className="h-4 w-4 text-primary" />
+                  <h3 className="text-sm font-semibold">Ajouter une catégorie</h3>
+                </div>
+                <div className="flex gap-3">
+                  <Input
+                    placeholder="Nom de la catégorie..."
+                    value={newCategoryName}
+                    onChange={e => setNewCategoryName(e.target.value)}
+                    onKeyDown={e => e.key === "Enter" && addCategory()}
+                    className="h-11 rounded-xl flex-1"
+                  />
+                  <select
+                    value={newCategoryIcon}
+                    onChange={e => setNewCategoryIcon(e.target.value)}
+                    className="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="tag">🏷️ Tag</option>
+                    <option value="music">🎵 Musique</option>
+                    <option value="party-popper">🎉 Fête</option>
+                    <option value="mic-2">🎤 Micro</option>
+                    <option value="trophy">🏆 Sport</option>
+                    <option value="graduation-cap">🎓 Formation</option>
+                  </select>
+                  <Button
+                    onClick={addCategory}
+                    disabled={savingCategory || !newCategoryName.trim()}
+                    className="h-11 rounded-xl px-5 gap-2"
+                  >
+                    <Plus className="h-4 w-4" /> Ajouter
+                  </Button>
+                </div>
+              </div>
+
+              {/* Category list */}
+              <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+                {categories.length === 0 ? (
+                  <div className="p-10 text-center">
+                    <Tag className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">Aucune catégorie</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border/30">
+                    {categories.map((cat, i) => (
+                      <motion.div
+                        key={cat.id}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.03 }}
+                        className="flex items-center justify-between px-5 py-3.5 hover:bg-accent/20 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                            <Tag className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm">{cat.name}</p>
+                            <p className="text-[11px] text-muted-foreground">Icône: {cat.icon}</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => deleteCategory(cat.id)}
+                          className="p-2 rounded-xl hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </motion.div>
           )}
 

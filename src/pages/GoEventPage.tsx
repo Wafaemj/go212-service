@@ -6,7 +6,7 @@ import { SEO } from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { Calendar, MapPin, Ticket, Clock, Search, Music, Mic2, Trophy, ALargeSmall, PartyPopper, GraduationCap, X, SlidersHorizontal } from "lucide-react";
+import { Calendar, MapPin, Ticket, Clock, Search, Music, Mic2, Trophy, ALargeSmall, PartyPopper, GraduationCap, X, SlidersHorizontal, Tag } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -28,14 +28,21 @@ interface Event {
   category: string | null;
 }
 
-const CATEGORIES = [
-  { label: "Tous", value: "", icon: ALargeSmall },
-  { label: "Concert", value: "Concert", icon: Music },
-  { label: "Festival", value: "Festival", icon: PartyPopper },
-  { label: "Conférence", value: "Conférence", icon: Mic2 },
-  { label: "Sport", value: "Sport", icon: Trophy },
-  { label: "Formation", value: "Formation", icon: GraduationCap },
-];
+const ICON_MAP: Record<string, React.ComponentType<any>> = {
+  "music": Music,
+  "party-popper": PartyPopper,
+  "mic-2": Mic2,
+  "trophy": Trophy,
+  "graduation-cap": GraduationCap,
+  "tag": Tag,
+};
+
+interface DBCategory {
+  id: string;
+  name: string;
+  icon: string;
+  sort_order: number;
+}
 
 const GoEventPage = () => {
   const [events, setEvents] = useState<Event[]>([]);
@@ -43,6 +50,8 @@ const GoEventPage = () => {
   const [search, setSearch] = useState("");
   const [cityFilter, setCityFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+
+  const [dbCategories, setDbCategories] = useState<DBCategory[]>([]);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -54,8 +63,25 @@ const GoEventPage = () => {
       if (data) setEvents(data as Event[]);
       setLoading(false);
     };
+    const fetchCategories = async () => {
+      const { data } = await supabase
+        .from("event_categories")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (data) setDbCategories(data as DBCategory[]);
+    };
     fetchEvents();
+    fetchCategories();
   }, []);
+
+  const categories = [
+    { label: "Tous", value: "", icon: ALargeSmall },
+    ...dbCategories.map((c) => ({
+      label: c.name,
+      value: c.name,
+      icon: ICON_MAP[c.icon] || Tag,
+    })),
+  ];
 
   const cities = [...new Set(events.map((e) => e.city).filter(Boolean))];
   const activeFilters = [cityFilter, categoryFilter, search].filter(Boolean).length;
@@ -91,7 +117,7 @@ const GoEventPage = () => {
             <h2 className="font-display text-lg font-bold text-foreground">Explorer par catégorie</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const Icon = cat.icon;
               const isActive = categoryFilter === cat.value;
               return (
