@@ -91,19 +91,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(restored?.user ?? null);
 
       if (restored?.user) {
-        resolveAdminStatus(restored.user.id).then((admin) => {
+        Promise.all([
+          resolveRoleStatus(restored.user.id, "admin"),
+          resolveRoleStatus(restored.user.id, "staff"),
+        ]).then(([admin, staff]) => {
           if (mountedRef.current) {
             setIsAdmin(admin);
+            setIsStaff(staff);
             setLoading(false);
           }
         }).catch(() => {
           if (mountedRef.current) {
             setIsAdmin(false);
+            setIsStaff(false);
             setLoading(false);
           }
         });
       } else {
         setIsAdmin(false);
+        setIsStaff(false);
         setLoading(false);
       }
     }).catch(() => {
