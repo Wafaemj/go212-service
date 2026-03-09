@@ -70,9 +70,11 @@ export type Database = {
       }
       event_ticket_tiers: {
         Row: {
+          buy_link: string | null
           created_at: string
           event_id: string
           id: string
+          image_url: string | null
           name: string
           price: number
           quantity: number
@@ -80,9 +82,11 @@ export type Database = {
           sort_order: number
         }
         Insert: {
+          buy_link?: string | null
           created_at?: string
           event_id: string
           id?: string
+          image_url?: string | null
           name: string
           price?: number
           quantity?: number
@@ -90,9 +94,11 @@ export type Database = {
           sort_order?: number
         }
         Update: {
+          buy_link?: string | null
           created_at?: string
           event_id?: string
           id?: string
+          image_url?: string | null
           name?: string
           price?: number
           quantity?: number
