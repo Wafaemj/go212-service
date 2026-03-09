@@ -102,7 +102,7 @@ const EventDetailPage = () => {
     }
 
     const ticketInserts = Array.from({ length: quantity }, () => ({
-      booking_id: bookingData.id,
+      booking_id: bookingId,
       event_id: event.id,
     }));
 
