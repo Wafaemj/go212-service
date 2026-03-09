@@ -370,10 +370,31 @@ Deno.serve(async (req) => {
       tier_name: tier_name || undefined,
     };
 
+    // Generate PDF attachment
+    let pdfAttachments: { filename: string; content: string }[] | undefined;
+    if (ticketCodes.length > 0) {
+      try {
+        const pdfBytes = await generateTicketPdfBytes({
+          booking_id, event_title, event_date: event_date || "", event_location: event_location || "",
+          tier_name: tier_name || null, price: total_price / quantity, currency: currency || "DH",
+          ticket_codes: ticketCodes, full_name, quantity,
+        });
+        // Convert to base64 for Resend
+        const binStr = Array.from(pdfBytes).map(b => String.fromCharCode(b)).join("");
+        const base64 = btoa(binStr);
+        pdfAttachments = [{ filename: `go212-billets-${booking_id.slice(0, 8).toUpperCase()}.pdf`, content: base64 }];
+        console.log(`PDF generated: ${pdfBytes.length} bytes`);
+      } catch (pdfErr) {
+        console.error("PDF generation error:", pdfErr);
+      }
+    }
+
+    // Send customer email with PDF attachment
     const customerEmailResult = await sendEmail(
       email,
       `✅ Réservation confirmée — ${event_title}`,
-      customerEmailHtml(emailParams)
+      customerEmailHtml(emailParams),
+      pdfAttachments
     );
 
     // Admin notification
