@@ -215,12 +215,16 @@ async function generateTicketPdfBytes(p: {
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const fontMono = await doc.embedFont(StandardFonts.Courier);
 
-  // Load logo
+  // Load logo (file is JPEG despite .png extension)
   let logoImage: Awaited<ReturnType<typeof doc.embedJpg>> | null = null;
   try {
     const logoRes = await fetch("https://nkkrvxxhohgqybgxsqms.supabase.co/storage/v1/object/public/event-images/go212-logo-green.png");
-    const logoBytes = new Uint8Array(await logoRes.arrayBuffer());
-    logoImage = await doc.embedJpg(logoBytes);
+    if (logoRes.ok) {
+      const logoBytes = new Uint8Array(await logoRes.arrayBuffer());
+      // Try JPEG first (actual format), fall back to PNG
+      try { logoImage = await doc.embedJpg(logoBytes); }
+      catch { try { logoImage = await doc.embedPng(logoBytes); } catch { /* skip */ } }
+    }
   } catch (e) { console.warn("Logo load failed:", e); }
 
   const GREEN = rgb(34 / 255, 197 / 255, 94 / 255);
