@@ -5,7 +5,7 @@ import {
   Check, ArrowRight, ArrowLeft, Shirt, Flag,
   X, ChevronRight, Sparkles, Package
 } from "lucide-react";
-import Layout from "@/components/Layout";
+
 import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import bacheImage from "@/assets/bache-publicitaire.png";
@@ -554,7 +554,7 @@ const GoPrintPage = () => {
   const filteredProducts = products.filter((p) => p.category === activeCategory);
 
   return (
-    <Layout>
+    <>
       <SEO
         title="GoPrint - Impression & Personnalisation | GO212"
         description="Donnez vie à vos idées avec GoPrint. Cartes de visite, textile, bâches publicitaires, stickers et bien plus. Impression professionnelle au Maroc."
@@ -842,7 +842,7 @@ const GoPrintPage = () => {
           </AnimatePresence>
         </div>
       </AnimatedSection>
-    </Layout>
+    </>
   );
 };
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import Layout from "@/components/Layout";
+
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -174,22 +174,22 @@ const EventDetailPage = () => {
 
   if (loading) {
     return (
-      <Layout>
+      <>
         <div className="min-h-screen flex items-center justify-center pt-24">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
         </div>
-      </Layout>
+      </>
     );
   }
 
   if (!event) {
     return (
-      <Layout>
+      <>
         <div className="min-h-screen flex flex-col items-center justify-center pt-24 gap-4">
           <h2 className="font-display text-2xl font-bold">Événement introuvable</h2>
           <Link to="/goevent"><Button variant="outline"><ArrowLeft className="h-4 w-4 mr-2" /> Retour</Button></Link>
         </div>
-      </Layout>
+      </>
     );
   }
 
@@ -204,7 +204,7 @@ const EventDetailPage = () => {
     : (event.price === 0 ? "Gratuit" : `${event.price} ${event.currency}`);
 
   return (
-    <Layout>
+    <>
       <SEO title={`${event.title} | GoEvent`} description={event.short_description || event.description || ""} />
 
       <div className="min-h-screen pt-20">
@@ -405,7 +405,7 @@ const EventDetailPage = () => {
           </section>
         )}
       </div>
-    </Layout>
+    </>
   );
 };
 

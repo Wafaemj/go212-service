@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Wrench, ArrowRight, Check, Zap, Droplets, Paintbrush, Settings, Phone, Shield, Clock, MapPin, User, Calendar, ChevronLeft, Navigation, Camera, ImagePlus, X, Loader2 } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
-import Layout from "@/components/Layout";
+
 import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import fixHero from "@/assets/fix-hero.jpg";
@@ -259,7 +259,7 @@ const GoFixPage = () => {
   const stepLabels = ["Problème", "Adresse", "Date", "Infos"];
 
   return (
-    <Layout>
+    <>
       <SEO 
         title="GoFix - Réparation, Plomberie & Électricité à Domicile Casablanca"
         description="Besoin d'une réparation rapide à Casablanca ? GoFix intervient chez vous : plomberie, électricité, maintenance. Techniciens qualifiés et de confiance."
@@ -824,7 +824,7 @@ const GoFixPage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </Layout>
+    </>
   );
 };
 

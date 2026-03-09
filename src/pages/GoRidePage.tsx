@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Zap, Battery, Clock, Shield, Leaf, ArrowRight, User, Phone, MapPin, ChevronLeft, Navigation, Calendar, Truck, Building2, CheckCircle2, Loader2 } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
-import Layout from "@/components/Layout";
+
 import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import motoFlow from "@/assets/goswap-station.jpg";
@@ -170,7 +170,7 @@ const GoRidePage = () => {
     : [{ label: "Durée", idx: 1 }, { label: "Date", idx: 2 }, { label: "Mode", idx: 3 }, { label: "Adresse", idx: 4 }, { label: "Infos", idx: 5 }];
 
   return (
-    <Layout>
+    <>
       <SEO 
         title="GoRide - Location de motos électriques à Casablanca | Transport Maroc"
         description="Réservez votre moto électrique avec GoRide ! Autonomie illimitée, assurance incluse et swap de batterie instantané, la solution idéale de transport à Casablanca."
@@ -716,7 +716,7 @@ const GoRidePage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </Layout>
+    </>
   );
 };
 
