@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
-import { encode as b64encode } from "https://deno.land/std@0.224.0/encoding/base64.ts";
+import { encodeBase64 } from "https://deno.land/std@0.224.0/encoding/base64.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -386,7 +386,7 @@ Deno.serve(async (req) => {
           ticket_codes: ticketCodes, full_name, quantity,
         });
         // Convert to base64 for Resend using Deno std
-        const base64 = b64encode(pdfBytes);
+        const base64 = encodeBase64(pdfBytes);
         pdfAttachments = [{ filename: `go212-billets-${booking_id.slice(0, 8).toUpperCase()}.pdf`, content: base64 }];
         console.log(`PDF generated: ${pdfBytes.length} bytes, base64: ${base64.length} chars`);
       } catch (pdfErr) {
