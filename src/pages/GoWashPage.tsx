@@ -222,7 +222,7 @@ const GoWashPage = () => {
   };
 
   return (
-    <Layout>
+    <>
       <SEO 
         title="GoWash - Lavage Auto Écologique à Domicile | Nettoyage GO212"
         description="Lavage de voiture sans eau à domicile. Avec GoWash, économisez du temps et de l'eau. Réservez votre nettoyage automobile professionnel dès aujourd'hui."
