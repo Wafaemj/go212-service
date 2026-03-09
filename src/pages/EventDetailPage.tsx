@@ -41,11 +41,8 @@ const EventDetailPage = () => {
   const [similarEvents, setSimilarEvents] = useState<EventDetail[]>([]);
   const [loading, setLoading] = useState(true);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [quantity, setQuantity] = useState(1);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
