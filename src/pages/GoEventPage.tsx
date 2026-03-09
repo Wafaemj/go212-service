@@ -5,8 +5,8 @@ import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Calendar, MapPin, Ticket, Clock, Search } from "lucide-react";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { Calendar, MapPin, Ticket, Clock, Search, Music, Mic2, Trophy, Sparkles, PartyPopper, GraduationCap, X, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -28,11 +28,21 @@ interface Event {
   category: string | null;
 }
 
+const CATEGORIES = [
+  { label: "Tous", value: "", icon: Sparkles },
+  { label: "Concert", value: "Concert", icon: Music },
+  { label: "Festival", value: "Festival", icon: PartyPopper },
+  { label: "Conférence", value: "Conférence", icon: Mic2 },
+  { label: "Sport", value: "Sport", icon: Trophy },
+  { label: "Formation", value: "Formation", icon: GraduationCap },
+];
+
 const GoEventPage = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [cityFilter, setCityFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -48,12 +58,20 @@ const GoEventPage = () => {
   }, []);
 
   const cities = [...new Set(events.map((e) => e.city).filter(Boolean))];
+  const activeFilters = [cityFilter, categoryFilter, search].filter(Boolean).length;
 
   const filtered = events.filter((e) => {
     const matchSearch = !search || e.title.toLowerCase().includes(search.toLowerCase());
     const matchCity = !cityFilter || e.city === cityFilter;
-    return matchSearch && matchCity;
+    const matchCategory = !categoryFilter || e.category === categoryFilter;
+    return matchSearch && matchCity && matchCategory;
   });
+
+  const clearAll = () => {
+    setSearch("");
+    setCityFilter("");
+    setCategoryFilter("");
+  };
 
   return (
     <Layout>
@@ -65,26 +83,123 @@ const GoEventPage = () => {
       {/* Hero */}
       <GoEventHero />
 
-      {/* Filters */}
-      <section className="py-6 border-b sticky top-[64px] z-30 bg-background/80 backdrop-blur-xl">
-        <div className="container mx-auto px-4 flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Rechercher un événement..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
+      {/* ─── Categories Row ─── */}
+      <section className="py-8 md:py-10 border-b border-border/50 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center gap-3 mb-5">
+            <SlidersHorizontal className="h-5 w-5 text-primary" />
+            <h2 className="font-display text-lg font-bold text-foreground">Explorer par catégorie</h2>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            <Button variant={cityFilter === "" ? "default" : "outline"} size="sm" onClick={() => setCityFilter("")}>Toutes</Button>
-            {cities.map((c) => (
-              <Button key={c} variant={cityFilter === c ? "default" : "outline"} size="sm" onClick={() => setCityFilter(c!)}>
-                {c}
-              </Button>
-            ))}
+          <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+            {CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              const isActive = categoryFilter === cat.value;
+              return (
+                <motion.button
+                  key={cat.value}
+                  onClick={() => setCategoryFilter(cat.value)}
+                  className={`
+                    flex-shrink-0 flex items-center gap-2.5 px-5 py-3 rounded-2xl border-2 font-display text-sm font-semibold
+                    transition-all duration-300 cursor-pointer
+                    ${isActive
+                      ? "border-primary bg-primary text-primary-foreground shadow-[var(--shadow-go)]"
+                      : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent"
+                    }
+                  `}
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  <Icon className="h-4.5 w-4.5" />
+                  {cat.label}
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       </section>
 
+      {/* ─── Search + City Filters ─── */}
+      <section className="py-5 sticky top-[64px] z-30 bg-background/90 backdrop-blur-xl border-b border-border/30">
+        <div className="container mx-auto px-4 space-y-4">
+          {/* Search bar */}
+          <div className="relative max-w-xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Rechercher un événement..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-11 h-12 rounded-2xl border-border/60 bg-card text-sm font-medium shadow-sm focus-visible:ring-primary/30"
+            />
+            {search && (
+              <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {/* City chips + active filter count */}
+          <div className="flex items-center gap-3">
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide flex-1">
+              <button
+                onClick={() => setCityFilter("")}
+                className={`
+                  flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200
+                  ${!cityFilter
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                  }
+                `}
+              >
+                <MapPin className="h-3 w-3" />
+                Toutes les villes
+              </button>
+              {cities.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setCityFilter(c!)}
+                  className={`
+                    flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200
+                    ${cityFilter === c
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                    }
+                  `}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            {/* Active filter badge + clear */}
+            <AnimatePresence>
+              {activeFilters > 0 && (
+                <motion.button
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  onClick={clearAll}
+                  className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full bg-destructive/10 text-destructive text-xs font-semibold hover:bg-destructive/20 transition-colors"
+                >
+                  <X className="h-3 w-3" />
+                  Effacer ({activeFilters})
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Results count ─── */}
+      {!loading && events.length > 0 && (
+        <div className="container mx-auto px-4 pt-8">
+          <p className="text-sm text-muted-foreground font-medium">
+            {filtered.length} événement{filtered.length !== 1 ? "s" : ""} trouvé{filtered.length !== 1 ? "s" : ""}
+          </p>
+        </div>
+      )}
+
       {/* Events grid */}
-      <section className="py-12 md:py-20">
+      <section className="py-8 md:py-14">
         <div className="container mx-auto px-4">
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -98,7 +213,10 @@ const GoEventPage = () => {
             <div className="text-center py-20">
               <Calendar className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
               <h3 className="font-display text-xl font-bold mb-2">Aucun événement trouvé</h3>
-              <p className="text-muted-foreground">Essayez de modifier vos filtres de recherche.</p>
+              <p className="text-muted-foreground mb-4">Essayez de modifier vos filtres de recherche.</p>
+              <Button variant="outline" onClick={clearAll} className="rounded-full">
+                Réinitialiser les filtres
+              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
