@@ -30,6 +30,8 @@ export interface BookingTier {
   price: number;
   quantity: number;
   sold_count: number;
+  image_url?: string | null;
+  buy_link?: string | null;
 }
 
 type Step = "tier" | "tickets" | "info" | "success";
