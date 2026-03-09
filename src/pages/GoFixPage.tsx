@@ -259,7 +259,7 @@ const GoFixPage = () => {
   const stepLabels = ["Problème", "Adresse", "Date", "Infos"];
 
   return (
-    <Layout>
+    <>
       <SEO 
         title="GoFix - Réparation, Plomberie & Électricité à Domicile Casablanca"
         description="Besoin d'une réparation rapide à Casablanca ? GoFix intervient chez vous : plomberie, électricité, maintenance. Techniciens qualifiés et de confiance."
