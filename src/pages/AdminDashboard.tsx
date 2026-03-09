@@ -15,7 +15,7 @@ import {
   Plus, Trash2, Edit3, LogOut, Calendar, MapPin, Ticket, Eye, EyeOff,
   X, BarChart3, Users, DollarSign, Image as ImageIcon,
   QrCode, CheckCircle2, XCircle, Search, Camera, CameraOff,
-  ChevronLeft, Menu, Home, ArrowRight,
+  ChevronLeft, Menu, Home, ArrowRight, Tag,
 } from "lucide-react";
 import { format } from "date-fns";
 
