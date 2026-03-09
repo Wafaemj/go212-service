@@ -6,19 +6,23 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+function json(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    // Verify admin JWT
+    // 1. Auth — verify admin
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Non autorisé" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ error: "Non autorisé", valid: false }, 401);
     }
 
     const anonClient = createClient(
@@ -27,19 +31,15 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } }
     );
 
-    // Use getUser instead of getClaims for better compatibility
-    const { data: { user: authUser }, error: authError } = await anonClient.auth.getUser();
-    if (authError || !authUser) {
-      console.error("Auth error:", authError);
-      return new Response(JSON.stringify({ error: "Token invalide" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const { data: claims, error: claimsError } = await anonClient.auth.getClaims(
+      authHeader.replace("Bearer ", "")
+    );
+    if (claimsError || !claims?.claims?.sub) {
+      return json({ error: "Token invalide", valid: false }, 401);
     }
 
-    const userId = authUser.id;
+    const userId = claims.claims.sub as string;
 
-    // Check admin role using service client
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -51,80 +51,50 @@ Deno.serve(async (req) => {
     });
 
     if (!isAdmin) {
-      return new Response(JSON.stringify({ error: "Accès admin requis" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ error: "Accès admin requis", valid: false }, 403);
     }
 
-    // Parse ticket code — accept any non-empty trimmed string
+    // 2. Parse ticket code
     const body = await req.json();
-    const ticketCode = (body.ticket_code || "").trim();
+    const rawCode = (body.ticket_code || "").trim();
 
-    if (!ticketCode || ticketCode.length < 4) {
-      return new Response(JSON.stringify({ error: "Code de ticket invalide" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (!rawCode) {
+      return json({ error: "Code de ticket requis", valid: false }, 400);
     }
 
-    // Normalize to lowercase for hex codes
-    const normalizedCode = ticketCode.toLowerCase();
+    // Normalize: lowercase, strip whitespace
+    const ticketCode = rawCode.toLowerCase().replace(/\s+/g, "");
 
-    // Look up the ticket — try exact match first, then prefix match
-    let ticket;
-    let ticketError;
-
-    // Exact match (32-char hex)
-    const exactResult = await serviceClient
+    // 3. Exact match lookup
+    const { data: ticket, error: ticketError } = await serviceClient
       .from("tickets")
       .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
-      .eq("ticket_code", normalizedCode)
+      .eq("ticket_code", ticketCode)
       .maybeSingle();
 
-    if (exactResult.data) {
-      ticket = exactResult.data;
-    } else {
-      // Prefix match for partial codes
-      const prefixResult = await serviceClient
-        .from("tickets")
-        .select("id, ticket_code, is_scanned, scanned_at, booking_id, event_id")
-        .like("ticket_code", `${normalizedCode}%`)
-        .limit(2);
-
-      if (prefixResult.data && prefixResult.data.length === 1) {
-        ticket = prefixResult.data[0];
-      } else if (prefixResult.data && prefixResult.data.length > 1) {
-        return new Response(JSON.stringify({ error: "Code trop court — plusieurs tickets correspondent. Veuillez scanner le QR code complet.", valid: false }), {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      } else {
-        ticketError = prefixResult.error || { message: "not found" };
-      }
+    if (ticketError) {
+      console.error("DB error:", ticketError);
+      return json({ error: "Erreur base de données", valid: false }, 500);
     }
 
-    if (ticketError || !ticket) {
-      return new Response(JSON.stringify({ error: "Ticket introuvable", valid: false }), {
-        status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    if (!ticket) {
+      return json({
+        error: "Ticket introuvable. Vérifiez le code ou scannez le QR code.",
+        valid: false,
+      }, 404);
+    }
+
+    // 4. Already scanned?
+    if (ticket.is_scanned) {
+      return json({
+        valid: false,
+        already_scanned: true,
+        scanned_at: ticket.scanned_at,
+        message: "Ce ticket a déjà été scanné",
       });
     }
 
-    // Already scanned?
-    if (ticket.is_scanned) {
-      return new Response(
-        JSON.stringify({
-          valid: false,
-          already_scanned: true,
-          scanned_at: ticket.scanned_at,
-          message: "Ce ticket a déjà été scanné",
-        }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // Atomically mark as scanned
+    // 5. Atomically mark as scanned
     const { data: updated, error: updateError } = await serviceClient
       .from("tickets")
       .update({
@@ -138,13 +108,14 @@ Deno.serve(async (req) => {
       .single();
 
     if (updateError || !updated) {
-      return new Response(
-        JSON.stringify({ valid: false, already_scanned: true, message: "Ce ticket a déjà été scanné (concurrent)" }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return json({
+        valid: false,
+        already_scanned: true,
+        message: "Ce ticket a déjà été scanné (concurrent)",
+      });
     }
 
-    // Get booking + event info
+    // 6. Get booking + event info
     const { data: booking } = await serviceClient
       .from("event_bookings")
       .select("full_name, email, phone")
@@ -157,26 +128,20 @@ Deno.serve(async (req) => {
       .eq("id", ticket.event_id)
       .single();
 
-    return new Response(
-      JSON.stringify({
-        valid: true,
-        message: "Ticket validé avec succès ✅",
-        ticket_code: ticket.ticket_code,
-        attendee: booking?.full_name || "Inconnu",
-        email: booking?.email || "",
-        event_title: event?.title || "",
-        event_date: event?.starts_at || "",
-        venue: event?.venue || "",
-        city: event?.city || "",
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return json({
+      valid: true,
+      message: "Ticket validé avec succès ✅",
+      ticket_code: ticket.ticket_code,
+      attendee: booking?.full_name || "Inconnu",
+      email: booking?.email || "",
+      event_title: event?.title || "",
+      event_date: event?.starts_at || "",
+      venue: event?.venue || "",
+      city: event?.city || "",
+    });
   } catch (error: unknown) {
     console.error("Error:", error);
     const message = error instanceof Error ? error.message : "Unknown error";
-    return new Response(
-      JSON.stringify({ error: message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return json({ error: message, valid: false }, 500);
   }
 });

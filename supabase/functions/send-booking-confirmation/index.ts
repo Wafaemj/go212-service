@@ -7,17 +7,15 @@ const corsHeaders = {
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_NAME = 100;
-const MAX_EMAIL = 255;
-const MAX_PHONE = 30;
 
 function validate(body: Record<string, unknown>): string | null {
-  const { booking_id, event_title, full_name, email, phone, quantity, total_price } = body;
+  const { booking_id, event_id, event_title, full_name, email, phone, quantity, total_price } = body;
   if (!booking_id || typeof booking_id !== "string") return "booking_id requis";
+  if (!event_id || typeof event_id !== "string") return "event_id requis";
   if (!event_title || typeof event_title !== "string") return "event_title requis";
-  if (!full_name || typeof full_name !== "string" || full_name.length > MAX_NAME) return "Nom invalide";
-  if (!email || typeof email !== "string" || !EMAIL_REGEX.test(email) || email.length > MAX_EMAIL) return "Email invalide";
-  if (!phone || typeof phone !== "string" || phone.length > MAX_PHONE) return "Téléphone invalide";
+  if (!full_name || typeof full_name !== "string" || (full_name as string).length > 100) return "Nom invalide";
+  if (!email || typeof email !== "string" || !EMAIL_REGEX.test(email as string) || (email as string).length > 255) return "Email invalide";
+  if (!phone || typeof phone !== "string" || (phone as string).length > 30) return "Téléphone invalide";
   if (typeof quantity !== "number" || quantity < 1 || quantity > 50) return "Quantité invalide";
   if (typeof total_price !== "number" || total_price < 0) return "Prix invalide";
   return null;
@@ -36,8 +34,6 @@ function customerEmailHtml(p: {
   event_location: string; quantity: number; total_price: number;
   currency: string; booking_id: string; ticket_codes: string[];
 }): string {
-  const formattedDate = p.event_date ? new Date(p.event_date).toLocaleDateString("fr-FR", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "À confirmer";
-
   const ticketRows = (p.ticket_codes || []).map((code, i) => `
     <tr><td style="padding:20px 0;border-bottom:1px solid #e5e7eb">
       <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -69,7 +65,6 @@ function customerEmailHtml(p: {
 
 <!-- Body -->
 <tr><td style="background-color:#ffffff;padding:40px">
-  <!-- Confirmation badge -->
   <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding-bottom:28px">
     <div style="display:inline-block;background-color:#ecfdf5;border:1px solid #a7f3d0;border-radius:40px;padding:10px 28px">
       <span style="color:#059669;font-size:14px;font-weight:600">✓ Réservation confirmée</span>
@@ -81,32 +76,18 @@ function customerEmailHtml(p: {
     Votre réservation a été enregistrée avec succès.
   </p>
 
-  <!-- Event details card -->
   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:28px">
     <tr><td style="padding:24px">
       <h2 style="margin:0 0 16px;font-size:18px;color:#111827;font-weight:700">${esc(p.event_title)}</h2>
       <table width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr>
-          <td style="padding:6px 0;font-size:13px;color:#6b7280;width:110px">📅 Date</td>
-          <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${formattedDate}</td>
-        </tr>
-        <tr>
-          <td style="padding:6px 0;font-size:13px;color:#6b7280">📍 Lieu</td>
-          <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_location || "À confirmer")}</td>
-        </tr>
-        <tr>
-          <td style="padding:6px 0;font-size:13px;color:#6b7280">🎫 Billets</td>
-          <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${p.quantity}</td>
-        </tr>
-        <tr>
-          <td style="padding:6px 0;font-size:13px;color:#6b7280">🏷️ Référence</td>
-          <td style="padding:6px 0;font-family:'Courier New',monospace;font-size:13px;color:#111827;font-weight:600">${p.booking_id.slice(0, 8).toUpperCase()}</td>
-        </tr>
+        <tr><td style="padding:6px 0;font-size:13px;color:#6b7280;width:110px">📅 Date</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_date || "À confirmer")}</td></tr>
+        <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">📍 Lieu</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${esc(p.event_location || "À confirmer")}</td></tr>
+        <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🎫 Billets</td><td style="padding:6px 0;font-size:13px;color:#111827;font-weight:500">${p.quantity}</td></tr>
+        <tr><td style="padding:6px 0;font-size:13px;color:#6b7280">🏷️ Réf</td><td style="padding:6px 0;font-family:'Courier New',monospace;font-size:13px;color:#111827;font-weight:600">${p.booking_id.slice(0, 8).toUpperCase()}</td></tr>
       </table>
     </td></tr>
   </table>
 
-  <!-- Total -->
   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff7ed;border:1px solid #fed7aa;border-radius:12px;margin-bottom:32px">
     <tr><td align="center" style="padding:20px">
       <p style="margin:0 0 4px;font-size:11px;color:#9a3412;text-transform:uppercase;letter-spacing:1px;font-weight:600">Montant total</p>
@@ -114,7 +95,6 @@ function customerEmailHtml(p: {
     </td></tr>
   </table>
 
-  <!-- Tickets with QR codes -->
   ${(p.ticket_codes && p.ticket_codes.length > 0) ? `
   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden">
     <tr><td style="background-color:#111827;padding:14px 24px">
@@ -128,7 +108,6 @@ function customerEmailHtml(p: {
     </td></tr>
   </table>
   ` : ""}
-
 </td></tr>
 
 <!-- Footer -->
@@ -148,27 +127,23 @@ function adminEmailHtml(p: {
   full_name: string; email: string; phone: string; event_title: string;
   event_date: string; quantity: number; total_price: number; currency: string; booking_id: string;
 }): string {
-  const formattedDate = p.event_date ? new Date(p.event_date).toLocaleDateString("fr-FR", { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
-
   return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;padding:40px 20px">
 <tr><td align="center">
 <table width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%">
-
 <tr><td style="background-color:#111827;padding:24px 32px;border-radius:12px 12px 0 0">
   <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
     <td><p style="margin:0;font-size:18px;font-weight:700;color:#ffffff">📋 Nouvelle Réservation</p></td>
     <td align="right"><span style="font-size:11px;color:#9ca3af;font-family:'Courier New',monospace">${p.booking_id.slice(0, 8).toUpperCase()}</span></td>
   </tr></table>
 </td></tr>
-
 <tr><td style="background-color:#ffffff;padding:28px 32px">
   <table width="100%" cellpadding="0" cellspacing="0" border="0">
     ${[
       ["Événement", p.event_title],
-      ["Date", formattedDate],
+      ["Date", p.event_date || "—"],
       ["Client", p.full_name],
       ["Email", p.email],
       ["Téléphone", p.phone],
@@ -181,18 +156,14 @@ function adminEmailHtml(p: {
     </tr>`).join("")}
   </table>
 </td></tr>
-
 <tr><td style="background-color:#f9fafb;padding:16px 32px;border-radius:0 0 12px 12px;text-align:center">
   <p style="margin:0;font-size:11px;color:#9ca3af">Go212 Admin — Notification automatique</p>
 </td></tr>
-
 </table>
 </td></tr>
 </table>
 </body></html>`;
 }
-
-type SendEmailResult = { ok: boolean; error?: string; status?: number };
 
 function getFromAddress(): string {
   const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
@@ -200,18 +171,7 @@ function getFromAddress(): string {
   return "Go212 Events <onboarding@resend.dev>";
 }
 
-function getResendHint(status: number, errorText: string): string | undefined {
-  const e = errorText.toLowerCase();
-  if (status === 401 || status === 403) {
-    if (e.includes("verify a domain") || e.includes("testing emails")) {
-      return "Configurez un domaine vérifié dans Resend et ajoutez RESEND_FROM_EMAIL.";
-    }
-    return "Vérifiez RESEND_API_KEY et l'adresse expéditeur RESEND_FROM_EMAIL.";
-  }
-  return undefined;
-}
-
-async function sendEmail(to: string, subject: string, html: string): Promise<SendEmailResult> {
+async function sendEmail(to: string, subject: string, html: string): Promise<{ ok: boolean; error?: string }> {
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
   if (!RESEND_API_KEY) {
     console.error("RESEND_API_KEY not configured");
@@ -227,8 +187,7 @@ async function sendEmail(to: string, subject: string, html: string): Promise<Sen
   if (!res.ok) {
     const err = await res.text();
     console.error("Resend error:", res.status, err);
-    const hint = getResendHint(res.status, err);
-    return { ok: false, status: res.status, error: hint ? `${err} | ${hint}` : err };
+    return { ok: false, error: err };
   }
 
   await res.text();
@@ -250,13 +209,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { booking_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location, ticket_codes } = body;
+    const { booking_id, event_id, event_title, full_name, email, phone, quantity, total_price, currency, event_date, event_location } = body;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
+    // Verify booking exists
     const { data: booking, error: bookingError } = await supabase
       .from("event_bookings")
       .select("id")
@@ -270,9 +230,30 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ══════ CREATE TICKETS SERVER-SIDE ══════
+    // This bypasses RLS (service role) so we can reliably SELECT ticket_codes back
+    const ticketInserts = Array.from({ length: quantity as number }, () => ({
+      booking_id,
+      event_id,
+    }));
+
+    const { data: ticketsData, error: ticketsError } = await supabase
+      .from("tickets")
+      .insert(ticketInserts)
+      .select("ticket_code");
+
+    if (ticketsError) {
+      console.error("Ticket creation error:", ticketsError);
+      // Don't fail the whole request — booking is already created
+    }
+
+    const ticketCodes: string[] = ticketsData?.map((t: { ticket_code: string }) => t.ticket_code) || [];
+    console.log(`Created ${ticketCodes.length} tickets for booking ${booking_id}`);
+
+    // Send customer email
     const emailParams = {
-      full_name, event_title, event_date, event_location, quantity, total_price, currency, booking_id,
-      ticket_codes: Array.isArray(ticket_codes) ? ticket_codes : [],
+      full_name, event_title, event_date: event_date || "", event_location: event_location || "",
+      quantity, total_price, currency: currency || "DH", booking_id, ticket_codes: ticketCodes,
     };
 
     const customerEmailResult = await sendEmail(
@@ -296,10 +277,10 @@ Deno.serve(async (req) => {
         .in("id", adminIds);
 
       if (adminProfiles) {
-        const adminEmailParams = { full_name, email, phone, event_title, event_date, quantity, total_price, currency, booking_id };
+        const adminParams = { full_name, email, phone, event_title, event_date: event_date || "", quantity, total_price, currency: currency || "DH", booking_id };
         for (const profile of adminProfiles) {
           if (profile.email) {
-            const sent = await sendEmail(profile.email, `Nouvelle réservation: ${event_title}`, adminEmailHtml(adminEmailParams));
+            const sent = await sendEmail(profile.email, `Nouvelle réservation: ${event_title}`, adminEmailHtml(adminParams));
             if (sent.ok) adminSent = true;
           }
         }
@@ -311,7 +292,8 @@ Deno.serve(async (req) => {
         success: customerEmailResult.ok,
         customer_email_sent: customerEmailResult.ok,
         admin_notified: adminSent,
-        email_error: customerEmailResult.ok ? undefined : (customerEmailResult.error || "Email non envoyé"),
+        tickets_created: ticketCodes.length,
+        email_error: customerEmailResult.ok ? undefined : customerEmailResult.error,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
