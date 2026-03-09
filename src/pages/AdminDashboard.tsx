@@ -295,6 +295,10 @@ const AdminDashboard = () => {
       image_url = await uploadImage(imageFile);
     }
 
+    // If tiers exist, compute total_tickets from tiers and use min price
+    const totalFromTiers = tiers.length > 0 ? tiers.reduce((s, t) => s + t.quantity, 0) : form.total_tickets;
+    const priceFromTiers = tiers.length > 0 ? Math.min(...tiers.map(t => t.price)) : form.price;
+
     const payload = {
       title: form.title,
       description: form.description || null,
@@ -302,8 +306,8 @@ const AdminDashboard = () => {
       location: form.location || null,
       city: form.city || null,
       venue: form.venue || null,
-      price: form.price,
-      total_tickets: form.total_tickets,
+      price: priceFromTiers,
+      total_tickets: totalFromTiers,
       starts_at: new Date(form.starts_at).toISOString(),
       ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
       category: form.category || "general",
@@ -313,27 +317,52 @@ const AdminDashboard = () => {
     };
 
     let error;
+    let eventId = editingId;
     if (editingId) {
       ({ error } = await supabase.from("events").update(payload).eq("id", editingId));
     } else {
-      ({ error } = await supabase.from("events").insert(payload));
+      const newId = crypto.randomUUID();
+      eventId = newId;
+      ({ error } = await supabase.from("events").insert({ ...payload, id: newId }));
+    }
+
+    if (error) {
+      setSaving(false);
+      toast({ title: "Erreur", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    // Save tiers: delete existing then re-insert
+    if (eventId) {
+      // Delete old tiers
+      await supabase.from("event_ticket_tiers").delete().eq("event_id", eventId);
+
+      // Insert new tiers
+      if (tiers.length > 0) {
+        const tierPayloads = tiers.map((t, i) => ({
+          event_id: eventId!,
+          name: t.name,
+          price: t.price,
+          quantity: t.quantity,
+          sort_order: i,
+          sold_count: t.id ? (t as any).sold_count || 0 : 0,
+        }));
+        await supabase.from("event_ticket_tiers").insert(tierPayloads);
+      }
     }
 
     setSaving(false);
-    if (error) {
-      toast({ title: "Erreur", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: editingId ? "Événement mis à jour" : "Événement créé" });
-      setForm(emptyForm);
-      setEditingId(null);
-      setImageFile(null);
-      setImagePreview(null);
-      setView("list");
-      fetchEvents();
-    }
+    toast({ title: editingId ? "Événement mis à jour" : "Événement créé" });
+    setForm(emptyForm);
+    setTiers([]);
+    setEditingId(null);
+    setImageFile(null);
+    setImagePreview(null);
+    setView("list");
+    fetchEvents();
   };
 
-  const handleEdit = (event: Event) => {
+  const handleEdit = async (event: Event) => {
     setForm({
       title: event.title,
       description: event.description || "",
@@ -350,6 +379,15 @@ const AdminDashboard = () => {
     });
     setImagePreview(event.image_url);
     setEditingId(event.id);
+
+    // Load existing tiers
+    const { data: tiersData } = await supabase
+      .from("event_ticket_tiers")
+      .select("*")
+      .eq("event_id", event.id)
+      .order("sort_order", { ascending: true });
+    setTiers(tiersData ? tiersData.map(t => ({ id: t.id, name: t.name, price: t.price, quantity: t.quantity, sort_order: t.sort_order, sold_count: (t as any).sold_count || 0 })) : []);
+
     setView("form");
   };
 
