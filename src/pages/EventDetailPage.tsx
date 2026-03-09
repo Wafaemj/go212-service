@@ -405,7 +405,7 @@ const EventDetailPage = () => {
           </section>
         )}
       </div>
-    </Layout>
+    </>
   );
 };
 

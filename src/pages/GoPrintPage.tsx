@@ -842,7 +842,7 @@ const GoPrintPage = () => {
           </AnimatePresence>
         </div>
       </AnimatedSection>
-    </Layout>
+    </>
   );
 };
 
