@@ -42,12 +42,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const mountedRef = useRef(true);
 
-  // Deferred admin check — runs outside auth lock via setTimeout
-  const checkAdminDeferred = useCallback((userId: string) => {
+  const checkRolesDeferred = useCallback((userId: string) => {
     setTimeout(() => {
       if (!mountedRef.current) return;
-      resolveAdminStatus(userId).then((admin) => {
-        if (mountedRef.current) setIsAdmin(admin);
+      Promise.all([
+        resolveRoleStatus(userId, "admin"),
+        resolveRoleStatus(userId, "staff"),
+      ]).then(([admin, staff]) => {
+        if (mountedRef.current) {
+          setIsAdmin(admin);
+          setIsStaff(staff);
+        }
       });
     }, 0);
   }, []);
