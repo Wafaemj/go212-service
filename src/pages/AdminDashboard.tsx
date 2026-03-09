@@ -601,15 +601,28 @@ const AdminDashboard = () => {
                       <Label>Fin</Label>
                       <Input type="datetime-local" value={form.ends_at} onChange={e => setForm(f => ({ ...f, ends_at: e.target.value }))} />
                     </div>
-                    <div className="space-y-2">
-                      <Label>Prix (DH)</Label>
-                      <Input type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Nombre de billets</Label>
-                      <Input type="number" min={1} value={form.total_tickets} onChange={e => setForm(f => ({ ...f, total_tickets: Number(e.target.value) }))} />
-                    </div>
+                    {tiers.length === 0 && (
+                      <div className="space-y-2">
+                        <Label>Prix (DH)</Label>
+                        <Input type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />
+                      </div>
+                    )}
+                    {tiers.length === 0 && (
+                      <div className="space-y-2">
+                        <Label>Nombre de billets</Label>
+                        <Input type="number" min={1} value={form.total_tickets} onChange={e => setForm(f => ({ ...f, total_tickets: Number(e.target.value) }))} />
+                      </div>
+                    )}
                   </div>
+
+                  {/* Ticket Tiers */}
+                  <TicketTierManager tiers={tiers} onChange={setTiers} />
+
+                  {tiers.length > 0 && (
+                    <p className="text-xs text-muted-foreground bg-accent/50 p-3 rounded-lg">
+                      💡 Les champs Prix et Nombre de billets sont gérés automatiquement par les niveaux ci-dessus.
+                    </p>
+                  )}
 
                   <div className="flex items-center gap-3 pt-2">
                     <Switch checked={form.is_published} onCheckedChange={(v) => setForm(f => ({ ...f, is_published: v }))} />
