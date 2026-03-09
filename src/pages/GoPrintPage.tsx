@@ -5,7 +5,7 @@ import {
   Check, ArrowRight, ArrowLeft, Shirt, Flag,
   X, ChevronRight, Sparkles, Package
 } from "lucide-react";
-import Layout from "@/components/Layout";
+
 import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import bacheImage from "@/assets/bache-publicitaire.png";

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Zap, Battery, Clock, Shield, Leaf, ArrowRight, User, Phone, MapPin, ChevronLeft, Navigation, Calendar, Truck, Building2, CheckCircle2, Loader2 } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
-import Layout from "@/components/Layout";
+
 import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import motoFlow from "@/assets/goswap-station.jpg";

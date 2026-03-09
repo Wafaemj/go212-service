@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SprayCan, ArrowRight, Check, Star, Clock, Shield, Sparkles, Home, MapPin, Phone, User, Calendar, ChevronLeft, Navigation, Camera, Bed, Coffee, X, Loader2 } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
-import Layout from "@/components/Layout";
+
 import { SEO } from "@/components/SEO";
 import AnimatedSection from "@/components/AnimatedSection";
 import cleanHero from "@/assets/clean-hero.jpg";
