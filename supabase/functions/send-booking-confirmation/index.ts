@@ -297,6 +297,7 @@ Deno.serve(async (req) => {
         customer_email_sent: customerEmailResult.ok,
         admin_notified: adminSent,
         tickets_created: ticketCodes.length,
+        ticket_codes: ticketCodes,
         email_error: customerEmailResult.ok ? undefined : customerEmailResult.error,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

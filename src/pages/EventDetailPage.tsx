@@ -309,12 +309,16 @@ const EventDetailPage = () => {
 
               <BookingDialog
                 open={bookingOpen}
-                onOpenChange={setBookingOpen}
+                onOpenChange={(open) => { setBookingOpen(open); if (!open) setBookingResult(null); }}
                 eventTitle={event.title}
                 eventPrice={event.price}
                 eventCurrency={event.currency}
                 available={available}
                 tiers={tiers}
+                bookingResult={bookingResult}
+                eventDate={format(new Date(event.starts_at), "EEEE d MMMM yyyy", { locale: fr })}
+                eventLocation={event.venue ? `${event.venue}, ${event.city || ""}` : (event.city || event.location || "")}
+                eventImageUrl={event.image_url}
                 onConfirm={handleBookingConfirm}
               />
 
