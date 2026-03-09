@@ -81,7 +81,7 @@ export default function BookingDialog({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [confirmedName, setConfirmedName] = useState("");
-
+  const [generatingPdf, setGeneratingPdf] = useState(false);
   const activePrice = selectedTier ? selectedTier.price : eventPrice;
   const activeAvailable = selectedTier ? (selectedTier.quantity - selectedTier.sold_count) : available;
   const total = activePrice * quantity;
