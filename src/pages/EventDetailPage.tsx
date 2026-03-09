@@ -204,7 +204,7 @@ const EventDetailPage = () => {
     : (event.price === 0 ? "Gratuit" : `${event.price} ${event.currency}`);
 
   return (
-    <Layout>
+    <>
       <SEO title={`${event.title} | GoEvent`} description={event.short_description || event.description || ""} />
 
       <div className="min-h-screen pt-20">
