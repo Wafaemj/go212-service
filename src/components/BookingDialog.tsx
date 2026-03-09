@@ -64,7 +64,8 @@ const stepVariants = {
 };
 
 export default function BookingDialog({
-  open, onOpenChange, eventTitle, eventPrice, eventCurrency, available, tiers, onConfirm,
+  open, onOpenChange, eventTitle, eventPrice, eventCurrency, available, tiers,
+  bookingResult, eventDate, eventLocation, eventImageUrl, onConfirm,
 }: BookingDialogProps) {
   const isMobile = useIsMobile();
   const hasTiers = tiers && tiers.length > 0;
