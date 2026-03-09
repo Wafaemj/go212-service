@@ -739,7 +739,16 @@ const AdminDashboard = () => {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold">Catégorie</Label>
-                      <Input value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} placeholder="musique, sport..." className="h-11 rounded-xl" />
+                      <select
+                        value={form.category}
+                        onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                        className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      >
+                        <option value="general">Général</option>
+                        {categories.map(c => (
+                          <option key={c.id} value={c.name}>{c.name}</option>
+                        ))}
+                      </select>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold">Date de début *</Label>
