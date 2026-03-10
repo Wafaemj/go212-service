@@ -483,19 +483,25 @@ export default function BikeToursSection() {
           <div className="sticky top-24">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }} transition={{ duration: 0.5 }}
-              className="rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-go-dark">
+              className="rounded-3xl overflow-hidden border border-border shadow-xl bg-card">
 
-              {/* Map header with controls */}
-              <div className="bg-white/[0.04] border-b border-white/8 px-4 py-3 flex items-center justify-between">
+              {/* Map header */}
+              <div className="bg-accent/50 border-b border-border px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-2 h-2 rounded-full" style={{ background: currentTour.colorRgb }} />
-                  <span className="font-display font-semibold text-sm text-white">{currentTour.name}</span>
+                  <div className="relative">
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ background: currentTour.colorRgb }} />
+                    <motion.div className="absolute inset-0 rounded-full" style={{ background: currentTour.colorRgb }}
+                      animate={{ scale: [1, 2, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 1.5, repeat: Infinity }} />
+                  </div>
+                  <span className="font-display font-semibold text-sm text-foreground">{currentTour.name}</span>
+                  <span className="text-[10px] text-primary font-semibold bg-primary/10 px-2 py-0.5 rounded-full">LIVE</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-white/30 flex items-center gap-1">
+                  <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                     <Clock className="h-3 w-3" />{currentTour.approxTime}
                   </span>
-                  <span className="text-[11px] text-white/30">{currentTour.distance}</span>
+                  <span className="text-[11px] text-muted-foreground">{currentTour.distance}</span>
                 </div>
               </div>
 
@@ -510,10 +516,10 @@ export default function BikeToursSection() {
                   scrollWheelZoom={false}
                   dragging={true}
                   doubleClickZoom={false}
-                  style={{ background: "#0d1117" }}
+                  style={{ background: "#f8faf8" }}
                 >
                   <TileLayer
-                    url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                    url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
                     maxZoom={19}
                   />
                   <MapController center={currentTour.center} zoom={currentTour.zoom} />
@@ -524,54 +530,23 @@ export default function BikeToursSection() {
                     progress={progress}
                   />
                 </MapContainer>
-
-                {/* Play overlay when not started */}
-                {progress === 0 && !isPlaying && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[1px] cursor-pointer z-[500]"
-                    onClick={handlePlay}
-                  >
-                    <motion.div
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="w-16 h-16 rounded-full flex items-center justify-center shadow-2xl"
-                      style={{ background: currentTour.colorRgb }}
-                    >
-                      <Play className="h-7 w-7 text-white ml-1" fill="white" />
-                    </motion.div>
-                  </motion.div>
-                )}
               </div>
 
-              {/* Elevation profile + controls */}
-              <div className="bg-white/[0.03] border-t border-white/8 px-4 py-3">
-                {/* Controls row */}
+              {/* Elevation profile */}
+              <div className="bg-accent/30 border-t border-border px-4 py-3">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <button onClick={handlePlay} disabled={isPlaying}
-                      className={cn("w-8 h-8 rounded-lg flex items-center justify-center transition-all",
-                        isPlaying ? "bg-white/5 text-white/20" : "bg-white/10 text-white hover:bg-white/15")}>
-                      <Play className="h-3.5 w-3.5 ml-0.5" fill="currentColor" />
-                    </button>
-                    <button onClick={handleReset}
-                      className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white hover:bg-white/15 transition-all">
-                      <RotateCcw className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="text-[11px] text-white/30 font-mono ml-1">
-                      {Math.round(progress * 100)}%
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-white/20 uppercase tracking-wider font-medium">
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
                     Profil d'élévation
-                  </div>
+                  </span>
+                  <span className="text-[11px] text-muted-foreground font-mono">
+                    {Math.round(progress * 100)}%
+                  </span>
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full h-1 rounded-full bg-white/5 mb-2 overflow-hidden">
+                <div className="w-full h-1 rounded-full bg-border mb-2 overflow-hidden">
                   <motion.div
-                    className="h-full rounded-full"
+                    className="h-full rounded-full transition-none"
                     style={{ width: `${progress * 100}%`, background: currentTour.colorRgb }}
                   />
                 </div>
@@ -587,12 +562,12 @@ export default function BikeToursSection() {
               </div>
 
               {/* Tour navigation dots */}
-              <div className="bg-white/[0.02] border-t border-white/5 px-4 py-2.5 flex items-center justify-center gap-2">
+              <div className="bg-accent/20 border-t border-border px-4 py-2.5 flex items-center justify-center gap-2">
                 {tours.map(tour => (
                   <button key={tour.id} onClick={() => handleTourChange(tour.id)}
                     className={cn("h-1.5 rounded-full transition-all duration-300",
-                      activeTour === tour.id ? "w-8" : "w-1.5 hover:bg-white/25")}
-                    style={{ background: activeTour === tour.id ? tour.colorRgb : "rgba(255,255,255,0.1)" }} />
+                      activeTour === tour.id ? "w-8" : "w-1.5 hover:bg-muted-foreground/30")}
+                    style={{ background: activeTour === tour.id ? tour.colorRgb : "hsl(var(--border))" }} />
                 ))}
               </div>
             </motion.div>
