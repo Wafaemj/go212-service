@@ -825,7 +825,7 @@ const GoFixPage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </Layout>
   );
 };
 

@@ -796,7 +796,7 @@ const GoBikePage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </Layout>
   );
 };
 

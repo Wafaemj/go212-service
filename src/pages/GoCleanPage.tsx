@@ -634,7 +634,7 @@ const GoCleanPage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </Layout>
   );
 };
 

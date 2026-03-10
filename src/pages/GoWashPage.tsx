@@ -734,7 +734,7 @@ const GoWashPage = () => {
           </div>
         </div>
       </section>
-    </>
+    </Layout>
   );
 };
 

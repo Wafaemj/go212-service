@@ -717,7 +717,7 @@ const GoRidePage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </Layout>
   );
 };
 
