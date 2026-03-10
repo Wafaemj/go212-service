@@ -236,64 +236,168 @@ const GoBikePage = () => {
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
       </section>
 
-      {/* Pricing comparison */}
-      <section className="py-20 relative overflow-hidden">
-        <div className="container mx-auto px-4">
+      {/* Pricing comparison — premium editorial table */}
+      <section className="py-24 md:py-32 relative overflow-hidden">
+        {/* Subtle background texture */}
+        <div className="absolute inset-0 bg-go-surface" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-primary/[0.03] blur-[120px]" />
+
+        <div className="container mx-auto px-4 relative z-10">
           <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            className="text-center mb-12">
-            <span className="text-primary font-display font-semibold text-sm uppercase tracking-widest">Tarifs</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-3 tracking-tight">Choisissez votre formule</h2>
+            className="text-center mb-16">
+            <motion.span initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
+              className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/15 text-primary font-display font-semibold text-xs uppercase tracking-[0.2em] mb-5">
+              Tarifs transparents
+            </motion.span>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
+              Choisissez votre <span className="text-gradient">formule</span>
+            </h2>
+            <p className="text-muted-foreground text-base md:text-lg max-w-lg mx-auto">
+              Des prix clairs, sans surprise. Sélectionnez le vélo et la durée qui vous conviennent.
+            </p>
           </motion.div>
 
-          <div className="max-w-4xl mx-auto">
-            {/* Bike type toggle */}
-            <div className="flex justify-center mb-8">
-              <div className="inline-flex rounded-2xl bg-muted p-1.5 gap-1">
-                {bikeTypes.map(bt => (
-                  <button key={bt.id} onClick={() => setSelectedBike(bt.id)}
-                    className={cn(
-                      "px-6 py-3 rounded-xl font-display font-semibold text-sm transition-all",
-                      selectedBike === bt.id
-                        ? "gradient-go text-primary-foreground shadow-go"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}>
-                    {bt.emoji} {bt.name}
-                  </button>
+          <div className="max-w-5xl mx-auto">
+            {/* Comparison table card */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="rounded-3xl bg-card border border-border/60 overflow-hidden"
+              style={{ boxShadow: "var(--shadow-elevated)" }}
+            >
+              {/* Table header */}
+              <div className="grid grid-cols-5 bg-go-dark text-primary-foreground">
+                <div className="p-4 md:p-6 flex items-center">
+                  <span className="font-display font-bold text-sm md:text-base">Type</span>
+                </div>
+                {[
+                  { label: "Heure", sub: "Idéal pour une balade" },
+                  { label: "½ Journée", sub: "4 heures de liberté" },
+                  { label: "Journée", sub: "Le choix populaire", popular: true },
+                  { label: "Semaine", sub: "Meilleur rapport qualité/prix" },
+                ].map((col, i) => (
+                  <div key={col.label} className={cn(
+                    "p-3 md:p-6 text-center relative",
+                    col.popular && "bg-primary/20"
+                  )}>
+                    {col.popular && (
+                      <span className="absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] md:text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
+                        Populaire
+                      </span>
+                    )}
+                    <span className={cn(
+                      "font-display font-bold text-xs md:text-sm block",
+                      col.popular ? "mt-4 md:mt-3" : ""
+                    )}>{col.label}</span>
+                    <span className="text-[9px] md:text-[10px] text-primary-foreground/50 leading-tight block mt-0.5 hidden md:block">{col.sub}</span>
+                  </div>
                 ))}
               </div>
-            </div>
 
-            {/* Pricing cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-              {pricing[selectedBike].map((p, i) => (
-                <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }} transition={{ delay: i * 0.08 }}
+              {/* Rows */}
+              {([
+                {
+                  type: "normal" as BikeType,
+                  label: "Vélo Normal",
+                  tagline: "Classique & confortable",
+                  gradient: "from-[hsl(var(--go-green-dark))] to-[hsl(var(--go-green))]",
+                },
+                {
+                  type: "ebike" as BikeType,
+                  label: "E-Bike",
+                  tagline: "Assistance électrique",
+                  gradient: "from-[hsl(var(--go-green))] to-[hsl(var(--go-green-light))]",
+                },
+              ]).map((row, ri) => (
+                <motion.div
+                  key={row.type}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: ri * 0.15 }}
                   className={cn(
-                    "relative rounded-2xl border-2 p-5 md:p-6 text-center transition-all cursor-pointer group",
-                    p.popular
-                      ? "border-primary bg-primary/5 shadow-go"
-                      : "border-border hover:border-primary/30 hover:bg-muted/30"
+                    "grid grid-cols-5 items-center transition-colors",
+                    ri === 0 ? "border-b border-border/40" : "",
+                    "hover:bg-accent/30"
                   )}
-                  onClick={() => { setSelectedPlan(p.id); openModal(); }}
                 >
-                  {p.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full gradient-go text-primary-foreground text-[10px] font-semibold whitespace-nowrap">
-                      Populaire
-                    </span>
-                  )}
-                  <span className="text-2xl md:text-3xl block mb-2">{p.emoji}</span>
-                  <span className="font-display font-semibold text-xs md:text-sm mb-2 block">{p.duration}</span>
-                  <div className="flex items-baseline justify-center gap-0.5 mb-2">
-                    <span className="font-display text-2xl md:text-3xl font-bold text-primary">{p.price}</span>
-                    <span className="text-xs text-muted-foreground">{p.unit}</span>
+                  {/* Type cell */}
+                  <div className="p-4 md:p-6">
+                    <div className="flex flex-col gap-1">
+                      <span className="font-display font-bold text-sm md:text-base text-foreground">{row.label}</span>
+                      <span className="text-[10px] md:text-xs text-muted-foreground hidden sm:block">{row.tagline}</span>
+                    </div>
                   </div>
-                  <motion.div whileHover={{ scale: 1.05 }}
-                    className="mt-3 py-2 rounded-xl gradient-go text-primary-foreground text-xs font-display font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                    Réserver
-                  </motion.div>
+
+                  {/* Price cells */}
+                  {pricing[row.type].map((p, pi) => (
+                    <motion.button
+                      key={p.id}
+                      onClick={() => { setSelectedBike(row.type); setSelectedPlan(p.id); openModal(); }}
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.95 }}
+                      className={cn(
+                        "p-3 md:p-6 text-center h-full flex flex-col items-center justify-center gap-1 cursor-pointer transition-all relative group",
+                        p.popular && "bg-primary/[0.04]"
+                      )}
+                    >
+                      <div className="flex items-baseline gap-0.5">
+                        <span className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-foreground group-hover:text-primary transition-colors">
+                          {p.price}
+                        </span>
+                        <span className="text-[10px] md:text-xs text-muted-foreground font-medium">DH</span>
+                      </div>
+
+                      {/* Hover CTA */}
+                      <span className="text-[9px] md:text-[10px] font-display font-semibold text-primary opacity-0 group-hover:opacity-100 transition-all translate-y-1 group-hover:translate-y-0 uppercase tracking-wider">
+                        Réserver →
+                      </span>
+                    </motion.button>
+                  ))}
                 </motion.div>
               ))}
-            </div>
+
+              {/* Bottom bar */}
+              <div className="bg-accent/40 border-t border-border/40 p-4 md:p-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                  <span className="text-xs md:text-sm text-muted-foreground">
+                    Casque, antivol & assistance inclus dans toutes les formules
+                  </span>
+                </div>
+                <motion.button
+                  onClick={openModal}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="gradient-go px-5 py-2.5 rounded-xl font-display font-semibold text-primary-foreground text-xs md:text-sm shadow-go inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  Réserver maintenant
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </motion.button>
+              </div>
+            </motion.div>
+
+            {/* Trust indicators */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="flex flex-wrap items-center justify-center gap-6 md:gap-10 mt-10 text-muted-foreground"
+            >
+              {[
+                "Paiement à la livraison",
+                "Annulation gratuite",
+                "Support 24/7",
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-2 text-xs md:text-sm font-medium">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+                  {item}
+                </div>
+              ))}
+            </motion.div>
           </div>
         </div>
       </section>
