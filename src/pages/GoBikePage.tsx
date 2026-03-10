@@ -107,9 +107,24 @@ const GoBikePage = () => {
   const currentPricing = pricing[selectedBike];
   const selectedPricing = currentPricing.find(p => p.id === selectedPlan)!;
 
+  const getQuantity = () => {
+    if (selectedPlan === "hour") return numberOfHours;
+    if (selectedPlan === "half_day") return 1; // fixed
+    if (selectedPlan === "day") return numberOfDays;
+    if (selectedPlan === "week") return 1;
+    return 1;
+  };
+
+  const quantity = getQuantity();
   const deliveryFee = deliveryMode === "delivery" ? 20 : 0;
-  const totalPrice = selectedPricing.price + deliveryFee;
+  const totalPrice = selectedPricing.price * quantity + deliveryFee;
   const formattedTotalPrice = totalPrice.toLocaleString("fr-FR");
+
+  const displayDuration = selectedPlan === "hour" && numberOfHours > 1
+    ? `${numberOfHours} Heures`
+    : selectedPlan === "day" && numberOfDays > 1
+    ? `${numberOfDays} Jours`
+    : selectedPricing.duration;
 
   const bikeLabel = selectedBike === "ebike" ? "E-Bike" : "Vélo Normal";
 
