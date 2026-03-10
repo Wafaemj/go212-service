@@ -131,7 +131,7 @@ const GoBikePage = () => {
   const canNext = () => {
     switch (step) {
       case 1: return !!selectedBike && !!selectedPlan;
-      case 2: return !!date && !!hour;
+      case 2: return !!date && !!hour && (selectedPlan !== "day" || !!dropoffDate);
       case 3: return deliveryMode === "pickup" ? !!selectedPickup : deliveryMode === "delivery";
       case 4: return deliveryMode === "pickup" || address.trim().length > 0;
       case 5: return name.trim().length > 0 && phone.trim().length > 0;
