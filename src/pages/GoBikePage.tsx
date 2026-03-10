@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bike, Clock, Shield, Leaf, ArrowRight, User, Phone, MapPin, ChevronLeft, Navigation, Calendar, Truck, Building2, CheckCircle2, Loader2, Zap, Wind, Heart } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
 import { SEO } from "@/components/SEO";
+import Layout from "@/components/Layout";
 import bikeHero from "@/assets/gobike-hero.jpg";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Calendar as CalendarUI } from "@/components/ui/calendar";
