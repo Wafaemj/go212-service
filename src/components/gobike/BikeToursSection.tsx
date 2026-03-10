@@ -466,8 +466,8 @@ export default function BikeToursSection() {
             })}
 
             {/* Mobile group pricing */}
-            <div className="lg:hidden mt-4 rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-              <h4 className="font-display font-bold text-sm text-white text-center mb-3">Tarifs Groupe</h4>
+            <div className="lg:hidden mt-4 rounded-2xl bg-card border border-border p-4">
+              <h4 className="font-display font-bold text-sm text-foreground text-center mb-3">Tarifs Groupe</h4>
               <div className="grid grid-cols-3 gap-2">
                 {[{ count: "4-6", discount: "-15%" }, { count: "7-10", discount: "-20%" }, { count: "10+", discount: "-30%" }].map(g => (
                   <div key={g.count} className="text-center py-2.5 rounded-xl bg-primary/10 border border-primary/15">
