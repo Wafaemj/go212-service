@@ -68,7 +68,10 @@ const GoBikePage = () => {
 
   // Step 2: Date & Time
   const [date, setDate] = useState<Date | undefined>(undefined);
+  const [dropoffDate, setDropoffDate] = useState<Date | undefined>(undefined);
   const [hour, setHour] = useState("");
+  const [numberOfHours, setNumberOfHours] = useState(1);
+  const [numberOfDays, setNumberOfDays] = useState(1);
 
   // Step 3: Delivery mode
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode | "">("");
