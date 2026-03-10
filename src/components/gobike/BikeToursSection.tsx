@@ -341,14 +341,14 @@ export default function BikeToursSection() {
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           className="text-center mb-16">
           <motion.span initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-            className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-display font-semibold text-xs uppercase tracking-[0.2em] mb-5">
+            className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/15 text-primary font-display font-semibold text-xs uppercase tracking-[0.2em] mb-5">
             Explorez Casablanca
           </motion.span>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-white mb-4">
+          <h2 className="font-display text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-foreground mb-4">
             Nos <span className="text-gradient">circuits</span>
           </h2>
-          <p className="text-white/50 text-base md:text-lg max-w-xl mx-auto">
-            Des parcours guidés uniques pour découvrir Casablanca à vélo. Tracez le chemin en temps réel.
+          <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto">
+            Des parcours guidés uniques pour découvrir Casablanca à vélo. Le tracé s'anime en temps réel.
           </p>
         </motion.div>
 
