@@ -260,7 +260,7 @@ function ElevationProfile({ elevation, color, progress }: {
 /* ─── Skill bar ─── */
 function SkillBar({ level, color }: { level: number; color: string }) {
   return (
-    <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+    <div className="relative w-full h-1.5 rounded-full bg-border/40 overflow-hidden">
       <motion.div
         initial={{ width: 0 }}
         whileInView={{ width: `${level}%` }}
