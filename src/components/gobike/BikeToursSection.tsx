@@ -330,11 +330,11 @@ export default function BikeToursSection() {
   };
 
   return (
-    <section className="py-24 md:py-32 relative overflow-hidden">
+    <section ref={sectionRef} className="py-24 md:py-32 relative overflow-hidden">
       {/* Background */}
-      <div className="absolute inset-0 bg-go-dark" />
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.04] blur-[150px]" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[hsl(280,60%,55%)]/[0.03] blur-[120px]" />
+      <div className="absolute inset-0 bg-go-surface" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.06] blur-[150px]" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[hsl(280,60%,55%)]/[0.04] blur-[120px]" />
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Header */}
