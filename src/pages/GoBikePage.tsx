@@ -168,10 +168,8 @@ const GoBikePage = () => {
         canonical="https://go212.ma/gobike"
       />
 
-      {/* Back button */}
-      <Link to="/" className="fixed top-5 left-5 z-50 p-2.5 rounded-full bg-background/60 backdrop-blur-lg border border-border/50 hover:bg-background/80 transition-all group">
-        <ChevronLeft className="h-5 w-5 text-foreground group-hover:text-primary transition-colors" />
-      </Link>
+
+
 
       {/* Hero */}
       <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden">
