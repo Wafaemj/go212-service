@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Users, Clock, MapPin, ChevronDown, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Users, Clock, MapPin, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MapContainer, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -260,7 +260,7 @@ function ElevationProfile({ elevation, color, progress }: {
 /* ─── Skill bar ─── */
 function SkillBar({ level, color }: { level: number; color: string }) {
   return (
-    <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+    <div className="relative w-full h-1.5 rounded-full bg-border/40 overflow-hidden">
       <motion.div
         initial={{ width: 0 }}
         whileInView={{ width: `${level}%` }}
@@ -277,27 +277,42 @@ function SkillBar({ level, color }: { level: number; color: string }) {
 export default function BikeToursSection() {
   const [activeTour, setActiveTour] = useState<string>(tours[0].id);
   const [expandedTour, setExpandedTour] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
   const animRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasStarted = useRef(false);
 
   const currentTour = useMemo(() => tours.find(t => t.id === activeTour)!, [activeTour]);
 
-  // Animation loop
+  // Auto-play when section comes into view
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasStarted.current) {
+          hasStarted.current = true;
+          setIsPlaying(true);
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Animation loop — loops continuously
   useEffect(() => {
     if (!isPlaying) return;
-    const speed = 0.08; // progress per second
+    const speed = 0.06;
     const animate = (time: number) => {
       if (!lastTimeRef.current) lastTimeRef.current = time;
       const delta = (time - lastTimeRef.current) / 1000;
       lastTimeRef.current = time;
       setProgress(prev => {
         const next = prev + delta * speed;
-        if (next >= 1) {
-          setIsPlaying(false);
-          return 1;
-        }
+        if (next >= 1) return 0; // loop
         return next;
       });
       animRef.current = requestAnimationFrame(animate);
@@ -307,60 +322,50 @@ export default function BikeToursSection() {
     return () => cancelAnimationFrame(animRef.current);
   }, [isPlaying]);
 
-  const handlePlay = () => {
-    if (progress >= 1) setProgress(0);
-    setIsPlaying(true);
-  };
-
-  const handleReset = () => {
-    setIsPlaying(false);
-    setProgress(0);
-  };
-
   const handleTourChange = (tourId: string) => {
     setActiveTour(tourId);
     setExpandedTour(tourId);
-    setIsPlaying(false);
     setProgress(0);
+    setIsPlaying(true);
   };
 
   return (
-    <section className="py-24 md:py-32 relative overflow-hidden">
+    <section ref={sectionRef} className="py-24 md:py-32 relative overflow-hidden">
       {/* Background */}
-      <div className="absolute inset-0 bg-go-dark" />
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.04] blur-[150px]" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[hsl(280,60%,55%)]/[0.03] blur-[120px]" />
+      <div className="absolute inset-0 bg-go-surface" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.06] blur-[150px]" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[hsl(280,60%,55%)]/[0.04] blur-[120px]" />
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           className="text-center mb-16">
           <motion.span initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-            className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-display font-semibold text-xs uppercase tracking-[0.2em] mb-5">
+            className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/15 text-primary font-display font-semibold text-xs uppercase tracking-[0.2em] mb-5">
             Explorez Casablanca
           </motion.span>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-white mb-4">
+          <h2 className="font-display text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-foreground mb-4">
             Nos <span className="text-gradient">circuits</span>
           </h2>
-          <p className="text-white/50 text-base md:text-lg max-w-xl mx-auto">
-            Des parcours guidés uniques pour découvrir Casablanca à vélo. Tracez le chemin en temps réel.
+          <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto">
+            Des parcours guidés uniques pour découvrir Casablanca à vélo. Le tracé s'anime en temps réel.
           </p>
         </motion.div>
 
         {/* Group Offer Banner */}
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           className="max-w-5xl mx-auto mb-14">
-          <div className="relative rounded-2xl overflow-hidden border border-primary/20">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent" />
+          <div className="relative rounded-2xl overflow-hidden border border-primary/15 bg-card">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-primary/[0.02] to-transparent" />
             <div className="relative flex flex-col sm:flex-row items-center gap-4 sm:gap-8 p-5 sm:p-6">
-              <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
                 <Users className="h-7 w-7 text-primary" />
               </div>
               <div className="flex-1 text-center sm:text-left">
-                <h3 className="font-display font-bold text-lg text-white mb-1">
+                <h3 className="font-display font-bold text-lg text-foreground mb-1">
                   Offre Groupe — Jusqu'à <span className="text-primary">-30%</span>
                 </h3>
-                <p className="text-white/50 text-sm leading-relaxed">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   Réservez à 4+ et bénéficiez de tarifs dégressifs. Idéal pour les équipes, familles ou groupes d'amis.
                 </p>
               </div>
@@ -478,19 +483,25 @@ export default function BikeToursSection() {
           <div className="sticky top-24">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }} transition={{ duration: 0.5 }}
-              className="rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-go-dark">
+              className="rounded-3xl overflow-hidden border border-border shadow-xl bg-card">
 
-              {/* Map header with controls */}
-              <div className="bg-white/[0.04] border-b border-white/8 px-4 py-3 flex items-center justify-between">
+              {/* Map header */}
+              <div className="bg-accent/50 border-b border-border px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-2 h-2 rounded-full" style={{ background: currentTour.colorRgb }} />
-                  <span className="font-display font-semibold text-sm text-white">{currentTour.name}</span>
+                  <div className="relative">
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ background: currentTour.colorRgb }} />
+                    <motion.div className="absolute inset-0 rounded-full" style={{ background: currentTour.colorRgb }}
+                      animate={{ scale: [1, 2, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 1.5, repeat: Infinity }} />
+                  </div>
+                  <span className="font-display font-semibold text-sm text-foreground">{currentTour.name}</span>
+                  <span className="text-[10px] text-primary font-semibold bg-primary/10 px-2 py-0.5 rounded-full">LIVE</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-white/30 flex items-center gap-1">
+                  <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                     <Clock className="h-3 w-3" />{currentTour.approxTime}
                   </span>
-                  <span className="text-[11px] text-white/30">{currentTour.distance}</span>
+                  <span className="text-[11px] text-muted-foreground">{currentTour.distance}</span>
                 </div>
               </div>
 
@@ -505,10 +516,10 @@ export default function BikeToursSection() {
                   scrollWheelZoom={false}
                   dragging={true}
                   doubleClickZoom={false}
-                  style={{ background: "#0d1117" }}
+                  style={{ background: "#f8faf8" }}
                 >
                   <TileLayer
-                    url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                    url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
                     maxZoom={19}
                   />
                   <MapController center={currentTour.center} zoom={currentTour.zoom} />
@@ -519,54 +530,23 @@ export default function BikeToursSection() {
                     progress={progress}
                   />
                 </MapContainer>
-
-                {/* Play overlay when not started */}
-                {progress === 0 && !isPlaying && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[1px] cursor-pointer z-[500]"
-                    onClick={handlePlay}
-                  >
-                    <motion.div
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="w-16 h-16 rounded-full flex items-center justify-center shadow-2xl"
-                      style={{ background: currentTour.colorRgb }}
-                    >
-                      <Play className="h-7 w-7 text-white ml-1" fill="white" />
-                    </motion.div>
-                  </motion.div>
-                )}
               </div>
 
-              {/* Elevation profile + controls */}
-              <div className="bg-white/[0.03] border-t border-white/8 px-4 py-3">
-                {/* Controls row */}
+              {/* Elevation profile */}
+              <div className="bg-accent/30 border-t border-border px-4 py-3">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <button onClick={handlePlay} disabled={isPlaying}
-                      className={cn("w-8 h-8 rounded-lg flex items-center justify-center transition-all",
-                        isPlaying ? "bg-white/5 text-white/20" : "bg-white/10 text-white hover:bg-white/15")}>
-                      <Play className="h-3.5 w-3.5 ml-0.5" fill="currentColor" />
-                    </button>
-                    <button onClick={handleReset}
-                      className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white hover:bg-white/15 transition-all">
-                      <RotateCcw className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="text-[11px] text-white/30 font-mono ml-1">
-                      {Math.round(progress * 100)}%
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-white/20 uppercase tracking-wider font-medium">
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
                     Profil d'élévation
-                  </div>
+                  </span>
+                  <span className="text-[11px] text-muted-foreground font-mono">
+                    {Math.round(progress * 100)}%
+                  </span>
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full h-1 rounded-full bg-white/5 mb-2 overflow-hidden">
+                <div className="w-full h-1 rounded-full bg-border mb-2 overflow-hidden">
                   <motion.div
-                    className="h-full rounded-full"
+                    className="h-full rounded-full transition-none"
                     style={{ width: `${progress * 100}%`, background: currentTour.colorRgb }}
                   />
                 </div>
@@ -582,33 +562,33 @@ export default function BikeToursSection() {
               </div>
 
               {/* Tour navigation dots */}
-              <div className="bg-white/[0.02] border-t border-white/5 px-4 py-2.5 flex items-center justify-center gap-2">
+              <div className="bg-accent/20 border-t border-border px-4 py-2.5 flex items-center justify-center gap-2">
                 {tours.map(tour => (
                   <button key={tour.id} onClick={() => handleTourChange(tour.id)}
                     className={cn("h-1.5 rounded-full transition-all duration-300",
-                      activeTour === tour.id ? "w-8" : "w-1.5 hover:bg-white/25")}
-                    style={{ background: activeTour === tour.id ? tour.colorRgb : "rgba(255,255,255,0.1)" }} />
+                      activeTour === tour.id ? "w-8" : "w-1.5 hover:bg-muted-foreground/30")}
+                    style={{ background: activeTour === tour.id ? tour.colorRgb : "hsl(var(--border))" }} />
                 ))}
               </div>
             </motion.div>
 
             {/* Desktop group discount */}
             <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-              transition={{ delay: 0.3 }} className="hidden lg:block mt-5 rounded-2xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/12 p-4">
+              transition={{ delay: 0.3 }} className="hidden lg:block mt-5 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent border border-border p-4">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Users className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-display font-bold text-xs text-white">Offre Groupe</h4>
-                  <p className="text-[10px] text-white/30">4+ personnes = tarif réduit</p>
+                  <h4 className="font-display font-bold text-xs text-foreground">Offre Groupe</h4>
+                  <p className="text-[10px] text-muted-foreground">4+ personnes = tarif réduit</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-1.5 mt-2">
                 {[{ count: "4-6", discount: "-15%" }, { count: "7-10", discount: "-20%" }, { count: "10+", discount: "-30%" }].map(g => (
-                  <div key={g.count} className="text-center py-1.5 rounded-lg bg-white/[0.04] border border-white/8">
+                  <div key={g.count} className="text-center py-1.5 rounded-lg bg-accent border border-border">
                     <div className="font-display font-bold text-primary text-xs">{g.discount}</div>
-                    <div className="text-[9px] text-white/30">{g.count} pers.</div>
+                    <div className="text-[9px] text-muted-foreground">{g.count} pers.</div>
                   </div>
                 ))}
               </div>
