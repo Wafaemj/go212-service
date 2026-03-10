@@ -4,6 +4,7 @@ import { Zap, Battery, Clock, Shield, Leaf, ArrowRight, User, Phone, MapPin, Che
 import { locateUser } from "@/lib/geolocation";
 
 import { SEO } from "@/components/SEO";
+import Layout from "@/components/Layout";
 import AnimatedSection from "@/components/AnimatedSection";
 import motoFlow from "@/assets/goswap-station.jpg";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
