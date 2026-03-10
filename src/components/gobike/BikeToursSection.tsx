@@ -410,7 +410,7 @@ export default function BikeToursSection() {
                           <h3 className="font-display font-bold text-sm md:text-base text-foreground truncate">{tour.name}</h3>
                         </div>
                         <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.3 }}>
-                          <ChevronDown className="h-4 w-4 text-white/30" />
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
                         </motion.div>
                       </div>
 
