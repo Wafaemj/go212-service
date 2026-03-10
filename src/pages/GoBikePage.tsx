@@ -170,7 +170,10 @@ const GoBikePage = () => {
       ? `📍 Récupération: ${pickupLocations.find(l => l.id === selectedPickup)?.name}\n📌 ${pickupLocations.find(l => l.id === selectedPickup)?.address}`
       : `🚚 Livraison à domicile\n🏙️ Ville: ${city}\n📍 Adresse: ${address}${mapsLink}`;
     const deliveryFeeInfo = deliveryMode === "delivery" ? `\n🚚 Frais de livraison: 20 DH` : "";
-    const msg = `Bonjour, je souhaite réserver un vélo GoBike :\n\n🚲 Type: ${bikeLabel}\n⏱️ Durée: ${selectedPricing.duration}\n💰 Prix total: ${formattedTotalPrice} ${selectedPricing.unit}${deliveryFeeInfo}\n📅 Date: ${date ? format(date, "dd/MM/yyyy") : ""}\n🕐 Heure: ${hour}\n\n${locationInfo}\n\n👤 ${name}\n📞 ${phone}${notes ? `\n📝 Notes: ${notes}` : ""}`;
+    const dateInfo = selectedPlan === "day"
+      ? `📅 Récupération: ${date ? format(date, "dd/MM/yyyy") : ""}\n📅 Retour: ${dropoffDate ? format(dropoffDate, "dd/MM/yyyy") : ""}`
+      : `📅 Date: ${date ? format(date, "dd/MM/yyyy") : ""}`;
+    const msg = `Bonjour, je souhaite réserver un vélo GoBike :\n\n🚲 Type: ${bikeLabel}\n⏱️ Durée: ${displayDuration}\n💰 Prix total: ${formattedTotalPrice} ${selectedPricing.unit}${deliveryFeeInfo}\n${dateInfo}\n🕐 Heure: ${hour}\n\n${locationInfo}\n\n👤 ${name}\n📞 ${phone}${notes ? `\n📝 Notes: ${notes}` : ""}`;
     window.open(`https://wa.me/212660880110?text=${encodeURIComponent(msg)}`, "_blank");
     setOpen(false);
   };
