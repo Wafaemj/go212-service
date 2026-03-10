@@ -7,6 +7,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import GoRidePage from "./pages/GoRidePage";
+import GoBikePage from "./pages/GoBikePage";
 import GoWashPage from "./pages/GoWashPage";
 import GoCleanPage from "./pages/GoCleanPage";
 import GoFixPage from "./pages/GoFixPage";
@@ -35,6 +36,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/goride" element={<GoRidePage />} />
+              <Route path="/gobike" element={<GoBikePage />} />
               <Route path="/gowash" element={<GoWashPage />} />
               <Route path="/goclean" element={<GoCleanPage />} />
               <Route path="/gofix" element={<GoFixPage />} />
