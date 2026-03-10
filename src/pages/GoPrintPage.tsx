@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import Layout from "@/components/Layout";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Printer, Upload, Palette, MessageCircle, FileText,
