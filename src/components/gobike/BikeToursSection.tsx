@@ -430,9 +430,9 @@ export default function BikeToursSection() {
                           { label: "Durée", value: tour.approxTime },
                           { label: "Distance", value: tour.distance },
                         ].map(stat => (
-                          <div key={stat.label} className="text-center py-1.5 rounded-lg bg-white/[0.03]">
-                            <div className="font-display font-bold text-xs text-white">{stat.value}</div>
-                            <div className="text-[9px] uppercase tracking-wider text-white/25 font-medium">{stat.label}</div>
+                           <div key={stat.label} className="text-center py-1.5 rounded-lg bg-muted/50">
+                             <div className="font-display font-bold text-xs text-foreground">{stat.value}</div>
+                             <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-medium">{stat.label}</div>
                           </div>
                         ))}
                       </div>
