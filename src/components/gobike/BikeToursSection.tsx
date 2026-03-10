@@ -446,8 +446,8 @@ export default function BikeToursSection() {
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
                           <div className="px-4 md:px-5 pb-4 md:pb-5 pt-0">
-                            <div className="border-t border-white/8 pt-3">
-                              <p className="text-xs text-white/40 leading-relaxed mb-3">{tour.description}</p>
+                             <div className="border-t border-border pt-3">
+                               <p className="text-xs text-muted-foreground leading-relaxed mb-3">{tour.description}</p>
                               <motion.a
                                 href={`https://wa.me/212660880110?text=${encodeURIComponent(`Bonjour, je souhaite réserver le tour "${tour.name}" GoBike.`)}`}
                                 target="_blank" rel="noopener" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
