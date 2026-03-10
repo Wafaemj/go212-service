@@ -161,7 +161,7 @@ const GoBikePage = () => {
     : [{ label: "Vélo", idx: 1 }, { label: "Date", idx: 2 }, { label: "Mode", idx: 3 }, { label: "Adresse", idx: 4 }, { label: "Infos", idx: 5 }];
 
   return (
-    <>
+    <Layout>
       <SEO
         title="GoBike - Location de vélos à Casablanca | GO212"
         description="Louez un vélo classique ou électrique avec GoBike ! Casque inclus, tarifs flexibles dès 40 DH/heure. Livraison ou retrait en agence à Casablanca."
