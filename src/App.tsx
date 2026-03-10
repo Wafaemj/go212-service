@@ -36,6 +36,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/goride" element={<GoRidePage />} />
+              <Route path="/gobike" element={<GoBikePage />} />
               <Route path="/gowash" element={<GoWashPage />} />
               <Route path="/goclean" element={<GoCleanPage />} />
               <Route path="/gofix" element={<GoFixPage />} />
