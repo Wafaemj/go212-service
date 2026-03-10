@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import Layout from "@/components/Layout";
 import { motion, AnimatePresence } from "framer-motion";
 import { Droplets, ArrowRight, Check, ChevronRight, Leaf, Clock, Shield, Sparkles, MapPin, Phone, Car, Calendar, CheckCircle2, MessageCircle, User, Zap, Crown, Diamond, Star, Search, HelpCircle, Navigation, Loader2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -222,8 +223,8 @@ const GoWashPage = () => {
   };
 
   return (
-    <>
-      <SEO 
+    <Layout>
+      <SEO
         title="GoWash - Lavage Auto Écologique à Domicile | Nettoyage GO212"
         description="Lavage de voiture sans eau à domicile. Avec GoWash, économisez du temps et de l'eau. Réservez votre nettoyage automobile professionnel dès aujourd'hui."
         canonical="https://go212.ma/gowash"
@@ -733,7 +734,7 @@ const GoWashPage = () => {
           </div>
         </div>
       </section>
-    </>
+    </Layout>
   );
 };
 

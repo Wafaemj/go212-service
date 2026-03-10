@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import Layout from "@/components/Layout";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Printer, Upload, Palette, MessageCircle, FileText,
@@ -554,7 +555,7 @@ const GoPrintPage = () => {
   const filteredProducts = products.filter((p) => p.category === activeCategory);
 
   return (
-    <>
+    <Layout>
       <SEO
         title="GoPrint - Impression & Personnalisation | GO212"
         description="Donnez vie à vos idées avec GoPrint. Cartes de visite, textile, bâches publicitaires, stickers et bien plus. Impression professionnelle au Maroc."
@@ -842,7 +843,7 @@ const GoPrintPage = () => {
           </AnimatePresence>
         </div>
       </AnimatedSection>
-    </>
+    </Layout>
   );
 };
 

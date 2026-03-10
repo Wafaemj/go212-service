@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Layout from "@/components/Layout";
 import { motion, AnimatePresence } from "framer-motion";
 import { SprayCan, ArrowRight, Check, Star, Clock, Shield, Sparkles, Home, MapPin, Phone, User, Calendar, ChevronLeft, Navigation, Camera, Bed, Coffee, X, Loader2 } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
@@ -126,7 +127,7 @@ const GoCleanPage = () => {
   const stepLabels = ["Type", "Adresse", "Date", "Options", "Infos"];
 
   return (
-    <>
+    <Layout>
       <SEO 
         title="GoClean - Nettoyage Professionnel & Ménage à Domicile Casablanca"
         description="Faites briller votre intérieur avec GoClean. Service de nettoyage professionnel pour particuliers et conciergeries Airbnb. Réservez vite !"
@@ -633,7 +634,7 @@ const GoCleanPage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </Layout>
   );
 };
 

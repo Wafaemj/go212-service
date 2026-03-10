@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bike, Clock, Shield, Leaf, ArrowRight, User, Phone, MapPin, ChevronLeft, Navigation, Calendar, Truck, Building2, CheckCircle2, Loader2, Zap, Wind, Heart } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
 import { SEO } from "@/components/SEO";
+import Layout from "@/components/Layout";
 import bikeHero from "@/assets/gobike-hero.jpg";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Calendar as CalendarUI } from "@/components/ui/calendar";
@@ -160,17 +161,15 @@ const GoBikePage = () => {
     : [{ label: "Vélo", idx: 1 }, { label: "Date", idx: 2 }, { label: "Mode", idx: 3 }, { label: "Adresse", idx: 4 }, { label: "Infos", idx: 5 }];
 
   return (
-    <>
+    <Layout>
       <SEO
         title="GoBike - Location de vélos à Casablanca | GO212"
         description="Louez un vélo classique ou électrique avec GoBike ! Casque inclus, tarifs flexibles dès 40 DH/heure. Livraison ou retrait en agence à Casablanca."
         canonical="https://go212.ma/gobike"
       />
 
-      {/* Back button */}
-      <Link to="/" className="fixed top-5 left-5 z-50 p-2.5 rounded-full bg-background/60 backdrop-blur-lg border border-border/50 hover:bg-background/80 transition-all group">
-        <ChevronLeft className="h-5 w-5 text-foreground group-hover:text-primary transition-colors" />
-      </Link>
+
+
 
       {/* Hero */}
       <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden">
@@ -795,7 +794,7 @@ const GoBikePage = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </Layout>
   );
 };
 
