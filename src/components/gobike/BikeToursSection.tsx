@@ -393,7 +393,7 @@ export default function BikeToursSection() {
                     onClick={() => handleTourChange(tour.id)}
                     className={cn(
                       "w-full text-left rounded-2xl border transition-all duration-300 overflow-hidden group",
-                      isActive ? "border-white/20 bg-white/[0.06]" : "border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]"
+                      isActive ? "border-border bg-card shadow-md" : "border-border/60 bg-card/50 hover:border-border hover:bg-card hover:shadow-sm"
                     )}>
                     <div className="p-4 md:p-5">
                       {/* Header row */}
@@ -407,17 +407,17 @@ export default function BikeToursSection() {
                                 transition={{ duration: 2, repeat: Infinity }} />
                             )}
                           </div>
-                          <h3 className="font-display font-bold text-sm md:text-base text-white truncate">{tour.name}</h3>
+                          <h3 className="font-display font-bold text-sm md:text-base text-foreground truncate">{tour.name}</h3>
                         </div>
                         <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.3 }}>
-                          <ChevronDown className="h-4 w-4 text-white/30" />
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
                         </motion.div>
                       </div>
 
                       {/* Tags */}
                       <div className="flex flex-wrap gap-1.5 mb-3">
                         {tour.highlights.map(h => (
-                          <span key={h} className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/8 text-[10px] font-medium text-white/50">
+                          <span key={h} className="px-2 py-0.5 rounded-full bg-muted border border-border text-[10px] font-medium text-muted-foreground">
                             {h}
                           </span>
                         ))}
@@ -430,9 +430,9 @@ export default function BikeToursSection() {
                           { label: "Durée", value: tour.approxTime },
                           { label: "Distance", value: tour.distance },
                         ].map(stat => (
-                          <div key={stat.label} className="text-center py-1.5 rounded-lg bg-white/[0.03]">
-                            <div className="font-display font-bold text-xs text-white">{stat.value}</div>
-                            <div className="text-[9px] uppercase tracking-wider text-white/25 font-medium">{stat.label}</div>
+                           <div key={stat.label} className="text-center py-1.5 rounded-lg bg-muted/50">
+                             <div className="font-display font-bold text-xs text-foreground">{stat.value}</div>
+                             <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-medium">{stat.label}</div>
                           </div>
                         ))}
                       </div>
@@ -446,8 +446,8 @@ export default function BikeToursSection() {
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
                           <div className="px-4 md:px-5 pb-4 md:pb-5 pt-0">
-                            <div className="border-t border-white/8 pt-3">
-                              <p className="text-xs text-white/40 leading-relaxed mb-3">{tour.description}</p>
+                             <div className="border-t border-border pt-3">
+                               <p className="text-xs text-muted-foreground leading-relaxed mb-3">{tour.description}</p>
                               <motion.a
                                 href={`https://wa.me/212660880110?text=${encodeURIComponent(`Bonjour, je souhaite réserver le tour "${tour.name}" GoBike.`)}`}
                                 target="_blank" rel="noopener" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
@@ -466,13 +466,13 @@ export default function BikeToursSection() {
             })}
 
             {/* Mobile group pricing */}
-            <div className="lg:hidden mt-4 rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-              <h4 className="font-display font-bold text-sm text-white text-center mb-3">Tarifs Groupe</h4>
+            <div className="lg:hidden mt-4 rounded-2xl bg-card border border-border p-4">
+              <h4 className="font-display font-bold text-sm text-foreground text-center mb-3">Tarifs Groupe</h4>
               <div className="grid grid-cols-3 gap-2">
                 {[{ count: "4-6", discount: "-15%" }, { count: "7-10", discount: "-20%" }, { count: "10+", discount: "-30%" }].map(g => (
                   <div key={g.count} className="text-center py-2.5 rounded-xl bg-primary/10 border border-primary/15">
                     <div className="font-display font-bold text-primary text-sm">{g.discount}</div>
-                    <div className="text-[10px] text-white/40 mt-0.5">{g.count} pers.</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">{g.count} pers.</div>
                   </div>
                 ))}
               </div>
