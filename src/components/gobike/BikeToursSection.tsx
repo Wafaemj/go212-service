@@ -417,7 +417,7 @@ export default function BikeToursSection() {
                       {/* Tags */}
                       <div className="flex flex-wrap gap-1.5 mb-3">
                         {tour.highlights.map(h => (
-                          <span key={h} className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/8 text-[10px] font-medium text-white/50">
+                          <span key={h} className="px-2 py-0.5 rounded-full bg-muted border border-border text-[10px] font-medium text-muted-foreground">
                             {h}
                           </span>
                         ))}
