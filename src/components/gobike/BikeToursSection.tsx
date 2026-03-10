@@ -277,27 +277,42 @@ function SkillBar({ level, color }: { level: number; color: string }) {
 export default function BikeToursSection() {
   const [activeTour, setActiveTour] = useState<string>(tours[0].id);
   const [expandedTour, setExpandedTour] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
   const animRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasStarted = useRef(false);
 
   const currentTour = useMemo(() => tours.find(t => t.id === activeTour)!, [activeTour]);
 
-  // Animation loop
+  // Auto-play when section comes into view
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasStarted.current) {
+          hasStarted.current = true;
+          setIsPlaying(true);
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Animation loop — loops continuously
   useEffect(() => {
     if (!isPlaying) return;
-    const speed = 0.08; // progress per second
+    const speed = 0.06;
     const animate = (time: number) => {
       if (!lastTimeRef.current) lastTimeRef.current = time;
       const delta = (time - lastTimeRef.current) / 1000;
       lastTimeRef.current = time;
       setProgress(prev => {
         const next = prev + delta * speed;
-        if (next >= 1) {
-          setIsPlaying(false);
-          return 1;
-        }
+        if (next >= 1) return 0; // loop
         return next;
       });
       animRef.current = requestAnimationFrame(animate);
@@ -307,21 +322,11 @@ export default function BikeToursSection() {
     return () => cancelAnimationFrame(animRef.current);
   }, [isPlaying]);
 
-  const handlePlay = () => {
-    if (progress >= 1) setProgress(0);
-    setIsPlaying(true);
-  };
-
-  const handleReset = () => {
-    setIsPlaying(false);
-    setProgress(0);
-  };
-
   const handleTourChange = (tourId: string) => {
     setActiveTour(tourId);
     setExpandedTour(tourId);
-    setIsPlaying(false);
     setProgress(0);
+    setIsPlaying(true);
   };
 
   return (
