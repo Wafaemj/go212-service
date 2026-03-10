@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Layout from "@/components/Layout";
 import { motion, AnimatePresence } from "framer-motion";
 import { SprayCan, ArrowRight, Check, Star, Clock, Shield, Sparkles, Home, MapPin, Phone, User, Calendar, ChevronLeft, Navigation, Camera, Bed, Coffee, X, Loader2 } from "lucide-react";
 import { locateUser } from "@/lib/geolocation";
