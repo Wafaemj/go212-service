@@ -828,8 +828,8 @@ const GoBikePage = () => {
                       <h4 className="font-display font-semibold text-sm mb-3">Récapitulatif</h4>
                       <div className="space-y-2 text-sm">
                         <div className="flex justify-between">
-                          <span className="text-muted-foreground">{bikeLabel} · {selectedPricing.duration}</span>
-                          <span className="font-medium">{selectedPricing.price} DH</span>
+                          <span className="text-muted-foreground">{bikeLabel} · {displayDuration}</span>
+                          <span className="font-medium">{(selectedPricing.price * quantity).toLocaleString("fr-FR")} DH</span>
                         </div>
                         {deliveryMode === "delivery" && (
                           <div className="flex justify-between">
@@ -841,10 +841,23 @@ const GoBikePage = () => {
                           <span className="font-semibold">Total</span>
                           <span className="font-bold text-primary">{formattedTotalPrice} DH</span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Date</span>
-                          <span className="font-medium">{date ? format(date, "dd/MM/yyyy") : "-"}</span>
-                        </div>
+                        {selectedPlan === "day" ? (
+                          <>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Récupération</span>
+                              <span className="font-medium">{date ? format(date, "dd/MM/yyyy") : "-"}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Retour</span>
+                              <span className="font-medium">{dropoffDate ? format(dropoffDate, "dd/MM/yyyy") : "-"}</span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Date</span>
+                            <span className="font-medium">{date ? format(date, "dd/MM/yyyy") : "-"}</span>
+                          </div>
+                        )}
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Heure</span>
                           <span className="font-medium">{hour}</span>
