@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Users, Clock, MapPin, ChevronDown, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Users, Clock, MapPin, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MapContainer, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
