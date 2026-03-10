@@ -355,17 +355,17 @@ export default function BikeToursSection() {
         {/* Group Offer Banner */}
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           className="max-w-5xl mx-auto mb-14">
-          <div className="relative rounded-2xl overflow-hidden border border-primary/20">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent" />
+          <div className="relative rounded-2xl overflow-hidden border border-primary/15 bg-card">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-primary/[0.02] to-transparent" />
             <div className="relative flex flex-col sm:flex-row items-center gap-4 sm:gap-8 p-5 sm:p-6">
-              <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
                 <Users className="h-7 w-7 text-primary" />
               </div>
               <div className="flex-1 text-center sm:text-left">
-                <h3 className="font-display font-bold text-lg text-white mb-1">
+                <h3 className="font-display font-bold text-lg text-foreground mb-1">
                   Offre Groupe — Jusqu'à <span className="text-primary">-30%</span>
                 </h3>
-                <p className="text-white/50 text-sm leading-relaxed">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   Réservez à 4+ et bénéficiez de tarifs dégressifs. Idéal pour les équipes, familles ou groupes d'amis.
                 </p>
               </div>
