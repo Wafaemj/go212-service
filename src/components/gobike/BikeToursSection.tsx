@@ -472,7 +472,7 @@ export default function BikeToursSection() {
                 {[{ count: "4-6", discount: "-15%" }, { count: "7-10", discount: "-20%" }, { count: "10+", discount: "-30%" }].map(g => (
                   <div key={g.count} className="text-center py-2.5 rounded-xl bg-primary/10 border border-primary/15">
                     <div className="font-display font-bold text-primary text-sm">{g.discount}</div>
-                    <div className="text-[10px] text-white/40 mt-0.5">{g.count} pers.</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">{g.count} pers.</div>
                   </div>
                 ))}
               </div>
