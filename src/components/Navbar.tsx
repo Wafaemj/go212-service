@@ -6,6 +6,7 @@ import logo from "@/assets/logo.jpeg";
 
 const services = [
   { name: "GoRide", path: "/goride", desc: "Location de motos électriques" },
+  { name: "GoBike", path: "/gobike", desc: "Location de vélos & E-Bikes" },
   { name: "GoWash", path: "/gowash", desc: "Lavage auto à domicile" },
   { name: "GoClean", path: "/goclean", desc: "Nettoyage Airbnb professionnel" },
   { name: "GoFix", path: "/gofix", desc: "Services techniques à domicile" },
