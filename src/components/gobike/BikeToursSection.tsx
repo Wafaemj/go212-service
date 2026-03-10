@@ -393,7 +393,7 @@ export default function BikeToursSection() {
                     onClick={() => handleTourChange(tour.id)}
                     className={cn(
                       "w-full text-left rounded-2xl border transition-all duration-300 overflow-hidden group",
-                      isActive ? "border-white/20 bg-white/[0.06]" : "border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]"
+                      isActive ? "border-border bg-card shadow-md" : "border-border/60 bg-card/50 hover:border-border hover:bg-card hover:shadow-sm"
                     )}>
                     <div className="p-4 md:p-5">
                       {/* Header row */}
