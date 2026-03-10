@@ -574,21 +574,21 @@ export default function BikeToursSection() {
 
             {/* Desktop group discount */}
             <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-              transition={{ delay: 0.3 }} className="hidden lg:block mt-5 rounded-2xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/12 p-4">
+              transition={{ delay: 0.3 }} className="hidden lg:block mt-5 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent border border-border p-4">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Users className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-display font-bold text-xs text-white">Offre Groupe</h4>
-                  <p className="text-[10px] text-white/30">4+ personnes = tarif réduit</p>
+                  <h4 className="font-display font-bold text-xs text-foreground">Offre Groupe</h4>
+                  <p className="text-[10px] text-muted-foreground">4+ personnes = tarif réduit</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-1.5 mt-2">
                 {[{ count: "4-6", discount: "-15%" }, { count: "7-10", discount: "-20%" }, { count: "10+", discount: "-30%" }].map(g => (
-                  <div key={g.count} className="text-center py-1.5 rounded-lg bg-white/[0.04] border border-white/8">
+                  <div key={g.count} className="text-center py-1.5 rounded-lg bg-accent border border-border">
                     <div className="font-display font-bold text-primary text-xs">{g.discount}</div>
-                    <div className="text-[9px] text-white/30">{g.count} pers.</div>
+                    <div className="text-[9px] text-muted-foreground">{g.count} pers.</div>
                   </div>
                 ))}
               </div>
