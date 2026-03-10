@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { format, differenceInDays, startOfDay, addDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Link } from "react-router-dom";
+import BikeToursSection from "@/components/gobike/BikeToursSection";
 
 type BikeType = "normal" | "ebike";
 type DurationType = "hour" | "half_day" | "day" | "week";
@@ -429,6 +430,9 @@ const GoBikePage = () => {
           </div>
         </div>
       </section>
+
+      {/* Nos Circuits - Bike Tours */}
+      <BikeToursSection />
 
       {/* CTA */}
       <section className="py-10 md:py-14 relative overflow-hidden">
