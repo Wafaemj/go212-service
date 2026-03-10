@@ -431,6 +431,9 @@ const GoBikePage = () => {
         </div>
       </section>
 
+      {/* Nos Circuits - Bike Tours */}
+      <BikeToursSection />
+
       {/* CTA */}
       <section className="py-10 md:py-14 relative overflow-hidden">
         <div className="absolute inset-0 bg-go-surface" />
