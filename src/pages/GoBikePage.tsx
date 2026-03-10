@@ -68,7 +68,10 @@ const GoBikePage = () => {
 
   // Step 2: Date & Time
   const [date, setDate] = useState<Date | undefined>(undefined);
+  const [dropoffDate, setDropoffDate] = useState<Date | undefined>(undefined);
   const [hour, setHour] = useState("");
+  const [numberOfHours, setNumberOfHours] = useState(1);
+  const [numberOfDays, setNumberOfDays] = useState(1);
 
   // Step 3: Delivery mode
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode | "">("");
@@ -104,16 +107,31 @@ const GoBikePage = () => {
   const currentPricing = pricing[selectedBike];
   const selectedPricing = currentPricing.find(p => p.id === selectedPlan)!;
 
+  const getQuantity = () => {
+    if (selectedPlan === "hour") return numberOfHours;
+    if (selectedPlan === "half_day") return 1; // fixed
+    if (selectedPlan === "day") return numberOfDays;
+    if (selectedPlan === "week") return 1;
+    return 1;
+  };
+
+  const quantity = getQuantity();
   const deliveryFee = deliveryMode === "delivery" ? 20 : 0;
-  const totalPrice = selectedPricing.price + deliveryFee;
+  const totalPrice = selectedPricing.price * quantity + deliveryFee;
   const formattedTotalPrice = totalPrice.toLocaleString("fr-FR");
+
+  const displayDuration = selectedPlan === "hour" && numberOfHours > 1
+    ? `${numberOfHours} Heures`
+    : selectedPlan === "day" && numberOfDays > 1
+    ? `${numberOfDays} Jours`
+    : selectedPricing.duration;
 
   const bikeLabel = selectedBike === "ebike" ? "E-Bike" : "Vélo Normal";
 
   const canNext = () => {
     switch (step) {
       case 1: return !!selectedBike && !!selectedPlan;
-      case 2: return !!date && !!hour;
+      case 2: return !!date && !!hour && (selectedPlan !== "day" || !!dropoffDate);
       case 3: return deliveryMode === "pickup" ? !!selectedPickup : deliveryMode === "delivery";
       case 4: return deliveryMode === "pickup" || address.trim().length > 0;
       case 5: return name.trim().length > 0 && phone.trim().length > 0;
@@ -152,7 +170,10 @@ const GoBikePage = () => {
       ? `📍 Récupération: ${pickupLocations.find(l => l.id === selectedPickup)?.name}\n📌 ${pickupLocations.find(l => l.id === selectedPickup)?.address}`
       : `🚚 Livraison à domicile\n🏙️ Ville: ${city}\n📍 Adresse: ${address}${mapsLink}`;
     const deliveryFeeInfo = deliveryMode === "delivery" ? `\n🚚 Frais de livraison: 20 DH` : "";
-    const msg = `Bonjour, je souhaite réserver un vélo GoBike :\n\n🚲 Type: ${bikeLabel}\n⏱️ Durée: ${selectedPricing.duration}\n💰 Prix total: ${formattedTotalPrice} ${selectedPricing.unit}${deliveryFeeInfo}\n📅 Date: ${date ? format(date, "dd/MM/yyyy") : ""}\n🕐 Heure: ${hour}\n\n${locationInfo}\n\n👤 ${name}\n📞 ${phone}${notes ? `\n📝 Notes: ${notes}` : ""}`;
+    const dateInfo = selectedPlan === "day"
+      ? `📅 Récupération: ${date ? format(date, "dd/MM/yyyy") : ""}\n📅 Retour: ${dropoffDate ? format(dropoffDate, "dd/MM/yyyy") : ""}`
+      : `📅 Date: ${date ? format(date, "dd/MM/yyyy") : ""}`;
+    const msg = `Bonjour, je souhaite réserver un vélo GoBike :\n\n🚲 Type: ${bikeLabel}\n⏱️ Durée: ${displayDuration}\n💰 Prix total: ${formattedTotalPrice} ${selectedPricing.unit}${deliveryFeeInfo}\n${dateInfo}\n🕐 Heure: ${hour}\n\n${locationInfo}\n\n👤 ${name}\n📞 ${phone}${notes ? `\n📝 Notes: ${notes}` : ""}`;
     window.open(`https://wa.me/212660880110?text=${encodeURIComponent(msg)}`, "_blank");
     setOpen(false);
   };
@@ -546,23 +567,94 @@ const GoBikePage = () => {
                   <h3 className="font-display text-xl font-bold mb-1">Date & Heure</h3>
                   <p className="text-sm text-muted-foreground mb-5">Quand voulez-vous votre vélo ?</p>
 
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">📅 Date *</label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button className={cn(
-                        "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-sm transition-all mb-5",
-                        date ? "border-primary bg-primary/5" : "border-input hover:border-primary/30"
-                      )}>
-                        <Calendar className="h-4 w-4 text-primary" />
-                        {date ? format(date, "EEEE d MMMM yyyy", { locale: fr }) : "Sélectionner une date"}
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <CalendarUI mode="single" selected={date} onSelect={setDate}
-                        disabled={(d) => d < today}
-                        className={cn("p-3 pointer-events-auto")} />
-                    </PopoverContent>
-                  </Popover>
+                  {selectedPlan === "day" ? (
+                    <>
+                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">📅 Date de récupération *</label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button className={cn(
+                            "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-sm transition-all mb-4",
+                            date ? "border-primary bg-primary/5" : "border-input hover:border-primary/30"
+                          )}>
+                            <Calendar className="h-4 w-4 text-primary" />
+                            {date ? format(date, "EEEE d MMMM yyyy", { locale: fr }) : "Sélectionner la date de récupération"}
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <CalendarUI mode="single" selected={date} onSelect={(d) => { setDate(d); if (dropoffDate && d && dropoffDate <= d) setDropoffDate(undefined); }}
+                            disabled={(d) => d < today}
+                            className={cn("p-3 pointer-events-auto")} />
+                        </PopoverContent>
+                      </Popover>
+
+                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">📅 Date de retour *</label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button className={cn(
+                            "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-sm transition-all mb-4",
+                            dropoffDate ? "border-primary bg-primary/5" : "border-input hover:border-primary/30"
+                          )}>
+                            <Calendar className="h-4 w-4 text-primary" />
+                            {dropoffDate ? format(dropoffDate, "EEEE d MMMM yyyy", { locale: fr }) : "Sélectionner la date de retour"}
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <CalendarUI mode="single" selected={dropoffDate} onSelect={(d) => { setDropoffDate(d); if (d && date) setNumberOfDays(Math.max(1, differenceInDays(d, date))); }}
+                            disabled={(d) => d < today || (date ? d <= date : false)}
+                            className={cn("p-3 pointer-events-auto")} />
+                        </PopoverContent>
+                      </Popover>
+
+                      {date && dropoffDate && (
+                        <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 text-sm text-center mb-4">
+                          <span className="text-muted-foreground">Durée: </span>
+                          <span className="font-bold text-primary">{numberOfDays} jour{numberOfDays > 1 ? "s" : ""}</span>
+                          <span className="text-muted-foreground"> = </span>
+                          <span className="font-bold text-primary">{(selectedPricing.price * numberOfDays).toLocaleString("fr-FR")} DH</span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">📅 Date *</label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button className={cn(
+                            "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-sm transition-all mb-5",
+                            date ? "border-primary bg-primary/5" : "border-input hover:border-primary/30"
+                          )}>
+                            <Calendar className="h-4 w-4 text-primary" />
+                            {date ? format(date, "EEEE d MMMM yyyy", { locale: fr }) : "Sélectionner une date"}
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <CalendarUI mode="single" selected={date} onSelect={setDate}
+                            disabled={(d) => d < today}
+                            className={cn("p-3 pointer-events-auto")} />
+                        </PopoverContent>
+                      </Popover>
+                    </>
+                  )}
+
+                  {/* Number of hours counter */}
+                  {selectedPlan === "hour" && (
+                    <>
+                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">⏱️ Nombre d'heures *</label>
+                      <div className="flex items-center gap-3 mb-5">
+                        <button
+                          onClick={() => setNumberOfHours(Math.max(1, numberOfHours - 1))}
+                          className="w-10 h-10 rounded-xl border border-border hover:border-primary/30 flex items-center justify-center font-bold text-lg transition-all"
+                        >−</button>
+                        <motion.span key={numberOfHours} initial={{ scale: 1.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                          className="font-display text-2xl font-bold text-primary w-12 text-center">{numberOfHours}</motion.span>
+                        <button
+                          onClick={() => setNumberOfHours(numberOfHours + 1)}
+                          className="w-10 h-10 rounded-xl border border-border hover:border-primary/30 flex items-center justify-center font-bold text-lg transition-all"
+                        >+</button>
+                        <span className="text-sm text-muted-foreground">= {(selectedPricing.price * numberOfHours).toLocaleString("fr-FR")} DH</span>
+                      </div>
+                    </>
+                  )}
 
                   <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">🕐 Heure *</label>
                   <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
@@ -736,8 +828,8 @@ const GoBikePage = () => {
                       <h4 className="font-display font-semibold text-sm mb-3">Récapitulatif</h4>
                       <div className="space-y-2 text-sm">
                         <div className="flex justify-between">
-                          <span className="text-muted-foreground">{bikeLabel} · {selectedPricing.duration}</span>
-                          <span className="font-medium">{selectedPricing.price} DH</span>
+                          <span className="text-muted-foreground">{bikeLabel} · {displayDuration}</span>
+                          <span className="font-medium">{(selectedPricing.price * quantity).toLocaleString("fr-FR")} DH</span>
                         </div>
                         {deliveryMode === "delivery" && (
                           <div className="flex justify-between">
@@ -749,10 +841,23 @@ const GoBikePage = () => {
                           <span className="font-semibold">Total</span>
                           <span className="font-bold text-primary">{formattedTotalPrice} DH</span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Date</span>
-                          <span className="font-medium">{date ? format(date, "dd/MM/yyyy") : "-"}</span>
-                        </div>
+                        {selectedPlan === "day" ? (
+                          <>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Récupération</span>
+                              <span className="font-medium">{date ? format(date, "dd/MM/yyyy") : "-"}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Retour</span>
+                              <span className="font-medium">{dropoffDate ? format(dropoffDate, "dd/MM/yyyy") : "-"}</span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Date</span>
+                            <span className="font-medium">{date ? format(date, "dd/MM/yyyy") : "-"}</span>
+                          </div>
+                        )}
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Heure</span>
                           <span className="font-medium">{hour}</span>
